@@ -924,7 +924,7 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 .choice { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border-strong); border-radius: var(--r); cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
 .choice:hover { background: rgba(255, 255, 255, 0.7); }
 .choice:has(input:checked) { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 5%, transparent); }
-.choice:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 1px; }
+.choice:has(input:focus-visible) { outline: none; border-color: var(--brand); }
 .choice input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; accent-color: var(--brand); }
 .choice-title { display: block; font-size: var(--fs-label); font-weight: var(--fw-medium); color: var(--text-heading); }
 .choice-desc { display: block; font-size: var(--fs-caption); color: var(--text-muted); line-height: var(--lh-snug); }
