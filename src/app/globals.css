@@ -363,7 +363,8 @@
 @keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(var(--toast-from, -14px)) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes toast-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(var(--toast-from, -14px)) scale(0.96); } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.4) rotate(-25deg); } to { opacity: 1; transform: none; } }
 
 @container table-wrap (max-width: 799.98px) {
@@ -585,13 +586,20 @@
   display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; pointer-events: auto;
   border: 1.5px solid var(--edge-line); border-radius: var(--r-card); box-shadow: var(--sh-pop);
   background: var(--glass-strong); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  animation: toast-in var(--dur) var(--ease);
+  animation: toast-in 0.34s cubic-bezier(0.22, 1.2, 0.36, 1);
 }
+/* Hilang: memudar sambil bergeser kembali ke arah datangnya (EXIT_MS di Toast.tsx = 220ms). */
+.toast.is-leaving { animation: toast-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
 .toast-icon { color: var(--tone-fg); flex-shrink: 0; }
 .toast-msg { flex: 1; font-size: var(--fs-label); font-weight: var(--fw-medium); color: var(--text-heading); line-height: var(--lh-snug); overflow-wrap: anywhere; }
 .toast-close { color: var(--text-muted); flex-shrink: 0; padding: 2px; border-radius: var(--r-sm); background: none; border: 0; cursor: pointer; }
 .toast-close:hover { color: var(--text-heading); background: var(--bg-hover); }
-@media (max-width: 640px) { .toast-host { top: auto; bottom: 6.5rem; left: 1rem; right: 1rem; width: auto; } }
+@media (max-width: 640px) {
+  /* HP: di atas menu bawah, datang dari bawah. */
+  .toast-host { top: auto; bottom: 6.5rem; left: 1rem; right: 1rem; width: auto; --toast-from: 14px; }
+  /* Halaman masuk/daftar tidak punya menu bawah → notifikasi di atas agar tidak menutupi tautan di kartu. */
+  body:has(.auth) .toast-host { top: calc(1rem + env(safe-area-inset-top)); bottom: auto; --toast-from: -14px; }
+}
 
 /* Empty state (components/EmptyState.vue) */
 .empty { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 2.5rem 1.25rem; text-align: center; }

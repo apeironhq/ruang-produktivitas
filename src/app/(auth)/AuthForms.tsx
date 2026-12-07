@@ -22,24 +22,24 @@ function PasswordInput({ id, name, autoComplete, error }: { id: string; name: st
 }
 
 export function SignInForm({ next, notice, flash }: { next: string; notice: string; flash: string }) {
-  const { state, onSubmit, clearError, pending, errors } = useFormAction(signIn, { silent: true })
+  const { onSubmit, clearError, pending, errors } = useFormAction(signIn, { silent: true })
   const toast = useToast()
   const router = useRouter()
   const shown = useRef(false)
   useEffect(() => {
-    if (!flash || shown.current) return
+    if ((!flash && !notice) || shown.current) return
     shown.current = true
-    toast.success(flash)
-    // Buang ?keluar=1 dari alamat supaya kabarnya tidak muncul lagi saat halaman dimuat ulang.
+    if (flash) toast.success(flash)
+    else toast.error(notice)
+    // Buang ?keluar=1 / ?galat=… dari alamat supaya kabarnya tidak muncul lagi saat halaman dimuat ulang.
     router.replace(next === '/' ? '/masuk' : `/masuk?next=${encodeURIComponent(next)}`, { scroll: false })
-  }, [flash, next, router, toast])
+  }, [flash, notice, next, router, toast])
   return (
     <div>
       <div className="mb-7">
         <h1 className="mb-2">Masuk</h1>
         <p className="text-caption">Masuk untuk membuka ruang produktivitas Anda.</p>
       </div>
-      {notice && <div className="alert tone-warn mb-5" role="alert">{notice}</div>}
       <form onSubmit={onSubmit} onChange={clearError} className="flex flex-col gap-5" noValidate>
         <input type="hidden" name="next" value={next} />
         <Field label="Email" name="email" error={errors.email}>
@@ -48,7 +48,6 @@ export function SignInForm({ next, notice, flash }: { next: string; notice: stri
         <Field label="Password" name="password" error={errors.password}>
           <PasswordInput id="password" name="password" autoComplete="current-password" error={errors.password} />
         </Field>
-        {state && !state.ok && !state.errors && <p className="alert tone-err" role="alert">{state.message}</p>}
         <SubmitButton pending={pending} size="lg" block>Masuk</SubmitButton>
       </form>
       <div className="mt-6 flex flex-col items-center gap-2 text-caption">
@@ -86,7 +85,6 @@ export function SignUpForm() {
         <Field label="Password" name="password" error={errors.password} hint="Minimal 8 karakter.">
           <PasswordInput id="password" name="password" autoComplete="new-password" error={errors.password} />
         </Field>
-        {state && !state.ok && !state.errors && <p className="alert tone-err" role="alert">{state.message}</p>}
         {errors.email === 'Email ini sudah terdaftar.' && (
           <div className="alert tone-warn" role="alert">
             <p><strong>Email ini sudah terdaftar.</strong> Silakan masuk dengan akun tersebut.</p>
@@ -126,7 +124,7 @@ export function ForgotForm() {
 
 export function ResetPasswordForm() {
   const router = useRouter()
-  const { state, onSubmit, clearError, pending, errors } = useFormAction(updatePassword, { onSuccess: () => router.push('/') })
+  const { onSubmit, clearError, pending, errors } = useFormAction(updatePassword, { onSuccess: () => router.push('/') })
   return (
     <div>
       <div className="mb-7">
@@ -140,7 +138,6 @@ export function ResetPasswordForm() {
         <Field label="Ulangi password" name="confirm" error={errors.confirm}>
           <PasswordInput id="confirm" name="confirm" autoComplete="new-password" error={errors.confirm} />
         </Field>
-        {state && !state.ok && !state.errors && <p className="alert tone-err" role="alert">{state.message}</p>}
         <SubmitButton pending={pending} size="lg" block>Simpan password</SubmitButton>
       </form>
     </div>

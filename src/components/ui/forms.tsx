@@ -62,8 +62,9 @@ export function useFormAction(action: FormAction, opts: { onSuccess?: (s: NonNul
     if (state.ok) {
       if (!opts.silent) toast.success(state.message)
       onSuccess.current?.(state)
-    } else if (!state.errors && !opts.silent) {
-      // Form senyap (masuk/daftar) sudah menampilkan pesannya di dalam form.
+    } else if (!state.errors) {
+      // Galat umum (mis. email/password salah) selalu tampil sebagai notifikasi yang hilang sendiri.
+      // `silent` hanya menyembunyikan notifikasi sukses.
       toast.error(state.message)
     }
   }, [state, toast, opts.silent])

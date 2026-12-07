@@ -4,14 +4,15 @@ import { CircleCheck, CircleX, Info, Undo2, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 /**
- * Toast sementara: satu pesan aktif, hilang otomatis setelah 3 detik (8 detik bila ada "Urungkan", supaya sempat ditekan).
+ * Toast sementara: satu pesan aktif, hilang otomatis setelah 3 detik (lebih lama untuk pesan panjang,
+ * maks. 7 detik; 8 detik bila ada "Urungkan", supaya sempat ditekan). Muncul dan hilang dengan animasi.
  * Pesan baru menggantikan pesan lama dan mengulang timer (tidak bertumpuk).
  * withUndo: toast bertombol "Urungkan" — onCommit dijalankan saat toast habis/ditutup/diganti
  * (atau halaman ditinggalkan), onUndo saat pengguna menekan Urungkan.
  */
 type ToastType = 'success' | 'error' | 'info'
 interface Undoable { onCommit?: () => void; onUndo: () => void }
-interface ToastState { id: number; type: ToastType; message: string; undo?: Undoable }
+interface ToastState { id: number; type: ToastType; message: string; undo?: Undoable; leaving?: boolean }
 interface ToastApi {
   success: (m: string) => void; error: (m: string) => void; info: (m: string) => void
   withUndo: (m: string, u: Undoable) => void
@@ -20,6 +21,9 @@ interface ToastApi {
 const ToastContext = createContext<ToastApi | null>(null)
 const DURATION = 3000
 const UNDO_DURATION = 8000
+const EXIT_MS = 220
+/** Pesan panjang butuh waktu baca lebih lama: ±55 md per huruf, antara 3 dan 7 detik. */
+const durationFor = (m: string) => Math.min(7000, Math.max(DURATION, m.length * 55))
 const icons = { success: CircleCheck, error: CircleX, info: Info }
 const tones = { success: 'tone-ok', error: 'tone-err', info: 'tone-brand' }
 
@@ -35,19 +39,30 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     c?.()
   }, [])
 
-  const dismiss = useCallback(() => {
+  // Hilang dengan animasi: tandai "leaving", lalu lepas dari DOM setelah animasinya selesai.
+  const leave = useCallback(() => {
     if (timer.current) clearTimeout(timer.current)
-    timer.current = null
     flush()
-    setCurrent(null)
+    setCurrent((c) => (c ? { ...c, leaving: true } : c))
+    timer.current = setTimeout(() => { setCurrent(null); timer.current = null }, EXIT_MS)
   }, [flush])
+  const dismiss = leave
   const show = useCallback((type: ToastType, message: string, undo?: Undoable) => {
     if (timer.current) clearTimeout(timer.current)
     flush()
     pendingCommit.current = undo?.onCommit ?? null
     setCurrent({ id: ++seq.current, type, message, undo })
-    timer.current = setTimeout(() => { flush(); setCurrent(null); timer.current = null }, undo ? UNDO_DURATION : DURATION)
   }, [flush])
+  // Hitungan mundur dimulai saat toast benar-benar tampil (bukan saat show() dipanggil),
+  // jadi pengguna selalu melihatnya selama durasi penuh.
+  const activeId = current && !current.leaving ? current.id : null
+  const activeMs = current ? (current.undo ? UNDO_DURATION : durationFor(current.message)) : 0
+  useEffect(() => {
+    if (activeId === null) return
+    const t = setTimeout(leave, activeMs)
+    timer.current = t
+    return () => clearTimeout(t)
+  }, [activeId, activeMs, leave])
   const undoNow = useCallback((u: Undoable) => {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null
@@ -76,7 +91,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div className="toast-host" role="status" aria-live="polite" aria-atomic="true">
         {current && Icon && (
-          <div key={current.id} className={`toast ${tones[current.type]}`} data-testid="toast">
+          <div key={current.id} className={`toast ${tones[current.type]}${current.leaving ? ' is-leaving' : ''}`} data-testid="toast">
             <Icon className="toast-icon" size={19} />
             <p className="toast-msg">{current.message}</p>
             {current.undo && <button className="toast-undo" type="button" onClick={() => undoNow(current.undo!)}><Undo2 size={15} aria-hidden="true" />Urungkan</button>}

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Masuk' }
 export default async function Page({ searchParams }: PageProps<'/masuk'>) {
   const q = await searchParams
   const next = typeof q.next === 'string' && q.next.startsWith('/') && !q.next.startsWith('//') ? q.next : '/'
-  // Kabar singkat → toast 3 detik. Galat berisi petunjuk → tetap tampil di kartu sampai pengguna bertindak.
+  // Semua kabar tampil sebagai notifikasi yang hilang sendiri: flash = sukses, notice = galat.
   const flash = q.keluar === '1' ? 'Anda telah keluar.'
     : q.terkonfirmasi === '1' ? 'Email Anda sudah terkonfirmasi. Silakan masuk.'
     : ''
