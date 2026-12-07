@@ -80,7 +80,8 @@ Object.assign(twa, {
   orientation: 'portrait',
   fallbackType: 'customtabs',
   enableNotifications: false,
-  enableSiteSettingsShortcut: false,
+  // Wajib true: LauncherActivity bawaan selalu memasang pintasan "Kelola data", yang butuh ManageDataLauncherActivity terdaftar di manifest (kalau false → crash saat dibuka).
+  enableSiteSettingsShortcut: true,
   signingKey: { path: KEYSTORE, alias: ALIAS },
   appVersionCode: version.code,
   appVersionName: `${version.name}.${version.code}`,
