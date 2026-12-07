@@ -32,8 +32,9 @@ export async function signIn(_: ActionState, formData: FormData): Promise<Action
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword(parsed.data)
   if (error) {
-    if (error.code === 'email_not_confirmed') return fail('Email belum dikonfirmasi. Buka tautan konfirmasi di kotak masuk Anda.')
-    return fail('Email atau password salah.')
+    if (error.code === 'email_not_confirmed') return fail('Email belum dikonfirmasi.', { email: 'Email belum dikonfirmasi. Buka tautan konfirmasi di kotak masuk Anda.' })
+    // Inline di kolom password; sengaja tidak menyebut mana yang salah.
+    return fail('Email atau password salah.', { password: 'Email atau password salah.' })
   }
   redirect(safeNext(formData.get('next')))
 }
@@ -57,7 +58,7 @@ export async function signUp(_: ActionState, formData: FormData): Promise<Action
   })
   if (error) {
     if (error.code === 'user_already_exists') return fail(EMAIL_TERDAFTAR_PESAN, { email: EMAIL_TERDAFTAR })
-    if (error.code === 'weak_password') return fail('Password terlalu lemah. Gunakan kombinasi huruf dan angka.')
+    if (error.code === 'weak_password') return fail('Password terlalu lemah.', { password: 'Password terlalu lemah. Gunakan kombinasi huruf dan angka.' })
     console.error('[auth] signUp', error.code)
     return fail('Pendaftaran gagal. Coba lagi beberapa saat lagi.')
   }
@@ -87,8 +88,8 @@ export async function updatePassword(_: ActionState, formData: FormData): Promis
   const supabase = await createClient()
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
   if (error) {
-    if (error.code === 'same_password') return fail('Password baru harus berbeda dari password lama.')
-    if (error.code === 'weak_password') return fail('Password terlalu lemah.')
+    if (error.code === 'same_password') return fail('Password tidak valid.', { password: 'Password baru harus berbeda dari password lama.' })
+    if (error.code === 'weak_password') return fail('Password tidak valid.', { password: 'Password terlalu lemah. Gunakan kombinasi huruf dan angka.' })
     return fail('Gagal mengubah password. Tautan mungkin sudah kedaluwarsa.')
   }
   return ok('Password berhasil diperbarui.')
