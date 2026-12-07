@@ -133,7 +133,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
   const greet = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam'
 
   return (
-    <div className="page">
+    <div className="page home">
       <div className="page-head">
         <div className="min-w-0">
           <h1>{greet}, {user.displayName}</h1>
@@ -158,7 +158,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
       </div>
 
       {earnedBadges.length > 0 && (
-        <section className="card" aria-labelledby="badge-home-title">
+        <section className="card home-badges" aria-labelledby="badge-home-title">
           <div className="panel-head">
             <div><h2 id="badge-home-title"><Award size={18} />Lencana terbaru</h2><p className="text-caption">{earnedBadges.length} lencana sudah Anda raih</p></div>
             <Link href="/pencapaian" className="link-sm">Lihat semua</Link>
@@ -204,7 +204,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
       </div>
 
       <div className="row-3">
-        <section className="card panel" aria-labelledby="today-title">
+        <section className="card panel home-today" aria-labelledby="today-title">
           <div className="panel-head">
             <div><h2 id="today-title"><CalendarClock size={18} />Hari ini</h2><p className="text-caption">{overdueCount ? `${overdueCount} terlambat · ` : ''}Tenggat & jadwal hari ini</p></div>
             <Link href="/tugas?tab=hari-ini" className="link-sm">Lihat semua</Link>
@@ -235,7 +235,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
           </div>
         </section>
 
-        <section className="card panel" aria-labelledby="goals-title">
+        <section className="card panel home-goals" aria-labelledby="goals-title">
           <div className="panel-head">
             <div><h2 id="goals-title"><Target size={18} />Target aktif</h2><p className="text-caption">Progres dihitung dari data</p></div>
             <Link href="/target" className="link-sm">Lihat semua</Link>
@@ -266,7 +266,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
           </div>
         </section>
 
-        <section className="card panel" aria-labelledby="act-title">
+        <section className="card panel home-activity" aria-labelledby="act-title">
           <div className="panel-head">
             <div><h2 id="act-title"><History size={18} />Aktivitas terbaru</h2><p className="text-caption">Sesi belajar, catatan, dan tugas selesai</p></div>
           </div>

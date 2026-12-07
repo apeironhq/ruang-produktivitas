@@ -1584,3 +1584,28 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
   .row-act::after { content: ''; position: absolute; inset: -2px; }
 }
 @media (max-width: 640px) { .tabs { margin-inline: -1rem; padding-left: 1rem; scroll-padding-inline: 1rem; } }
+
+/* ---------- Ponsel: tombol tambah utama jadi tombol bulat mengambang (dekat jempol) ---------- */
+@media (max-width: 767.98px) {
+  .hide-mobile { display: none !important; }
+  .page-actions > .btn-primary {
+    position: fixed; right: 1.25rem; bottom: calc(132px + env(safe-area-inset-bottom)); z-index: calc(var(--z-sidebar) - 21);
+    width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; border-radius: 999px; font-size: 0;
+    box-shadow: 0 8px 22px rgba(16, 24, 40, 0.18);
+  }
+  .page-actions > .btn-primary svg { width: 24px; height: 24px; }
+  /* Notifikasi & konten terakhir tidak tertutup tombol mengambang. */
+  body:has(.page-actions > .btn-primary) .toast-host { right: calc(1rem + 68px); }
+  .shell-scroll:has(.page-actions > .btn-primary) { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
+
+  /* Beranda: 4 kartu angka tetap paling atas, lalu agenda hari ini; grafik & lencana di bawah. */
+  .home > .row-2, .home > .row-3 { display: contents; }
+  .home > .page-head { order: 0; }
+  .home > .kpis-summary { order: 1; }
+  .home-today { order: 2; }
+  .home-goals { order: 3; }
+  .home > .kpis-money, .home > .alert { order: 4; }
+  .home > .row-2 > * { order: 5; }
+  .home-activity { order: 6; }
+  .home-badges { order: 7; }
+}

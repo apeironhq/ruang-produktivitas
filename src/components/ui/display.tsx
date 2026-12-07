@@ -157,7 +157,7 @@ export function PageHead({ title, description, actions }: { title: string; descr
         <h1>{title}</h1>
         {description && <p className="text-caption page-desc">{description}</p>}
       </div>
-      {actions && <div className="control-row">{actions}</div>}
+      {actions && <div className="control-row page-actions">{actions}</div>}
     </div>
   )
 }

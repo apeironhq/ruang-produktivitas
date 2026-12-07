@@ -93,7 +93,7 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
       <PageHead title="Tugas & Kegiatan" description="Tugas punya tenggat dan status; kegiatan punya jadwal. Keduanya tampil di Kalender."
         actions={
           <>
-            <NewTaskButton options={options} preset={{ kind: 'kegiatan' }} label="Kegiatan" className="btn btn-secondary" />
+            <NewTaskButton options={options} preset={{ kind: 'kegiatan' }} label="Kegiatan" className="btn btn-secondary hide-mobile" />
             <NewTaskButton options={options} />
           </>
         } />
