@@ -110,7 +110,7 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
         </nav>
       )}
 
-      <section className="card" aria-labelledby="task-title">
+      <section className={`card task-section${view === 'daftar' ? ' is-list' : ''}`} aria-labelledby="task-title">
         <SectionHead quiet id="task-title" icon={<CheckSquare size={18} />} title={view === 'papan' ? 'Papan tugas' : 'Daftar tugas & kegiatan'}
           desc={view === 'papan' ? 'Tugas dikelompokkan menurut status' : 'Centang lingkaran untuk menandai tugas selesai'}>
           <div className="seg" role="group" aria-label="Tampilan">
@@ -119,7 +119,7 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
           </div>
         </SectionHead>
         <FilterBar>
-          <SearchParamInput label="Cari tugas" placeholder="Cari judul tugas atau kegiatan" />
+          <SearchParamInput label="Cari tugas" placeholder="Cari tugas…" />
           {view === 'daftar' && <ParamSelect param="jenis" label="Jenis" options={[{ value: '', label: 'Semua jenis' }, { value: 'tugas', label: 'Tugas' }, { value: 'kegiatan', label: 'Kegiatan' }]} />}
           <ParamSelect param="prioritas" label="Prioritas" options={[{ value: '', label: 'Semua prioritas' }, ...Object.entries(PRIORITY).map(([k, v]) => ({ value: k, label: v.label }))]} />
         </FilterBar>

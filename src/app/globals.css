@@ -1561,3 +1561,26 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
   :root { --h-control: 46px; }
   .input, .select, .textarea, .dtp-trigger, .search-input { font-size: 16px; }
 }
+
+/* ---------- Ponsel: rasa aplikasi, bukan halaman web ---------- */
+@media (max-width: 767.98px) {
+  /* Aplikasi tidak punya footer hak cipta; jumlah "Menampilkan N item" juga khas tabel web. */
+  .shell-scroll > .footer, .count-foot { display: none; }
+  /* Tab saringan: pil 40px, bisa digeser sampai tepi layar, pudar di kanan sebagai tanda masih ada lanjutannya. */
+  .tabs { padding-right: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
+  .tab { height: 40px; }
+  /* Daftar tugas: tanpa kartu pembungkus & judul ganda; daftarnya sendiri yang jadi permukaan. */
+  .task-section.is-list { background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .task-section.is-list > .card-header { display: none; }
+  .task-section.is-list > .card-filters { padding: 0 0 0.75rem; border-bottom: 0; }
+  .task-section.is-list > .items, .task-section.is-list > .empty { border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); background: var(--kilau), var(--card-glass); overflow: hidden; }
+  /* Seluruh baris tugas bisa diketuk; centang & menu tetap di atasnya. */
+  .task-row { position: relative; }
+  .task-row .task-title::after { content: ''; position: absolute; inset: 0; }
+  .task-row .task-check, .task-row .row-actions, .task-row .tint-icon { position: relative; z-index: 1; }
+  /* Area sentuh minimal 44px. */
+  .task-check::after { inset: -11px; }
+  .row-act { position: relative; width: 40px; height: 40px; }
+  .row-act::after { content: ''; position: absolute; inset: -2px; }
+}
+@media (max-width: 640px) { .tabs { margin-inline: -1rem; padding-left: 1rem; scroll-padding-inline: 1rem; } }

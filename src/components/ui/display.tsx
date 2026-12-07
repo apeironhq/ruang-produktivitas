@@ -215,7 +215,7 @@ export function SectionHead({ id, icon, title, desc, quiet, children }: { id?: s
 /** Kaki kartu: jumlah item yang ditampilkan. */
 export function CountFoot({ shown, total, noun = 'item' }: { shown: number; total?: number; noun?: string }) {
   return (
-    <div className="card-foot">
+    <div className="card-foot count-foot">
       <p className="text-caption">Menampilkan <strong>{formatNumber(shown)}</strong>{total !== undefined && total !== shown ? <> dari <strong>{formatNumber(total)}</strong></> : null} {noun}</p>
     </div>
   )
