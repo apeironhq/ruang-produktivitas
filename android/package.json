@@ -1,0 +1,12 @@
+{
+  "name": "ruang-produktivitas-android",
+  "private": true,
+  "type": "module",
+  "description": "Pembungkus Android (TWA) untuk PWA Ruang Produktivitas. Lihat README.md.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@bubblewrap/core": "^1.28.1"
+  }
+}

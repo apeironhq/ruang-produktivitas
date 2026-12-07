@@ -19,9 +19,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Tugas', url: '/tugas' },
-      { name: 'Kalender', url: '/kalender' },
-      { name: 'Keuangan', url: '/keuangan' },
+      { name: 'Tugas', url: '/tugas', icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: 'Kalender', url: '/kalender', icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
+      { name: 'Keuangan', url: '/keuangan', icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }] },
     ],
   }
 }

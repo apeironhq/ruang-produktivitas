@@ -1,0 +1,7 @@
+node_modules/
+project/
+dist/
+# Rahasia penandatanganan — simpan cadangan di tempat aman, JANGAN di-commit.
+*.keystore
+*.jks
+keystore.local.json

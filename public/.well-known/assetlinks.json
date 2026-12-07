@@ -1,0 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.ruangproduktivitas.app",
+        "sha256_cert_fingerprints": ["21:8A:AB:B5:95:77:FA:A7:77:E3:DB:F1:FE:02:FA:4D:F2:03:4C:31:0E:F8:B9:17:12:8E:DA:C5:B1:74:35:2F"]
+      }
+    }]
+
