@@ -9,6 +9,7 @@ import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import type { Module, Option, Session, Source, Subject } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { NewSubjectButton, SessionButton, type SubjectBundle } from './LearningForms'
+import { TabNav } from '@/components/ui/TabNav'
 
 export const metadata: Metadata = { title: 'Ruang Belajar' }
 
@@ -71,10 +72,10 @@ export default async function Page({ searchParams }: PageProps<'/belajar'>) {
         <KpiCard label="Modul selesai" value={doneModules} icon={<CheckCircle2 size={20} strokeWidth={1.9} />} color="var(--c-rose)" caption={`dari ${formatNumber(applicable.length)} modul`} progress={applicable.length ? (doneModules / applicable.length) * 100 : undefined} />
       </div>
 
-      <nav className="tabs" aria-label="Saring bidang">
+      <TabNav aria-label="Saring bidang">
         <Link href={hrefWith('/belajar', sp, { tab: null })} className={`tab${!showArchived ? ' active' : ''}`}>Aktif & selesai<span className="tab-count">{active.length}</span></Link>
         <Link href={hrefWith('/belajar', sp, { tab: 'arsip' })} className={`tab${showArchived ? ' active' : ''}`}>Diarsipkan<span className="tab-count">{subjects.length - active.length}</span></Link>
-      </nav>
+      </TabNav>
 
       <section className="card" aria-labelledby="subj-title">
         <SectionHead quiet id="subj-title" icon={<BookOpen size={18} />} title="Bidang belajar" desc="Progres = modul selesai ÷ modul yang berlaku">

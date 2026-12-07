@@ -10,6 +10,7 @@ import type { Goal } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { GoalCard } from './GoalCard'
 import { NewGoalButton } from './GoalForm'
+import { TabNav } from '@/components/ui/TabNav'
 
 export const metadata: Metadata = { title: 'Target Saya' }
 
@@ -48,13 +49,13 @@ export default async function Page({ searchParams }: PageProps<'/target'>) {
         <KpiCard label="Target tercapai" value={counts.tercapai} icon={<Trophy size={20} strokeWidth={1.9} />} color="var(--c-peach)" href="/pencapaian" caption="Lihat riwayat pencapaian" />
       </div>
 
-      <nav className="tabs" aria-label="Saring target">
+      <TabNav aria-label="Saring target">
         {TABS.map((t) => (
           <Link key={t.key} href={hrefWith('/target', sp, { tab: t.key || null })} className={`tab${tab.key === t.key ? ' active' : ''}`} aria-current={tab.key === t.key ? 'page' : undefined}>
             {t.label}<span className="tab-count">{counts[t.status]}</span>
           </Link>
         ))}
-      </nav>
+      </TabNav>
 
       <section className="card" aria-labelledby="goal-title">
         <SectionHead quiet id="goal-title" icon={<Target size={18} />} title={`Target ${tab.label.toLowerCase()}`}

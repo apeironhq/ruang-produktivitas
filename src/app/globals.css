@@ -1609,3 +1609,37 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
   .home-activity { order: 6; }
   .home-badges { order: 7; }
 }
+
+/* ---------- Tab saringan: pil kaca putih yang meluncur ke tab aktif (components/ui/TabNav.tsx) ---------- */
+.tabs { position: relative; padding-block: 4px 8px; margin-block: -2px -6px; }
+.tab { position: relative; z-index: 1; }
+.tab-glider {
+  position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+  background: var(--kilau), rgba(255, 255, 255, 0.82); border: 1.5px solid #fff;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.08);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  transition: transform 0.34s cubic-bezier(0.22, 1.2, 0.36, 1), width 0.34s cubic-bezier(0.22, 1.2, 0.36, 1), opacity 0.2s;
+}
+.tabs.has-glider .tab-glider { opacity: 1; }
+.tabs.has-glider .tab.active, .tabs.has-glider .tab.active:hover { background: none; }
+.tabs.has-glider .tab.is-pressed { color: var(--brand-ink); }
+.tabs.has-glider .tab:not(.active):hover { background: rgba(255, 255, 255, 0.45); }
+.tabs.has-glider .tab.active .tab-count { background: var(--brand-soft); }
+@media (prefers-reduced-motion: reduce) { .tab-glider { transition: none; } }
+
+/* ---------- Kolom isian & tombol sekunder: kaca putih bertepi putih, senada dengan kartu ---------- */
+.input, .select, .textarea, .dtp-field {
+  background-color: rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+}
+.input:hover:not(:disabled), .select:hover:not(:disabled), .textarea:hover:not(:disabled), .dtp-field:hover { border-color: #fff; background-color: rgba(255, 255, 255, 0.88); }
+.input:focus:not(:disabled), .select:focus:not(:disabled), .textarea:focus:not(:disabled), .dtp-field.is-open, .dtp-field:focus-within { border-color: var(--brand); background-color: rgba(255, 255, 255, 0.95); }
+.input.has-error, .select.has-error, .textarea.has-error, .dtp-field.has-error { border-color: var(--err); }
+.btn-secondary { background: var(--kilau), rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(255, 255, 255, 0.95); box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06); }
+.btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.9); border-color: #fff; }
+.input:disabled, .select:disabled, .textarea:disabled { background-color: rgba(255, 255, 255, 0.4); box-shadow: none; }
+/* Di permukaan putih pekat (formulir/modal) tepi putih tak terlihat → pakai tepi tipis gelap agar kolom tetap jelas. */
+.modal :is(.input, .select, .textarea, .dtp-field):not(.has-error) { background-color: rgba(255, 255, 255, 0.9); border-color: rgba(2, 48, 71, 0.13); box-shadow: none; }
+.modal :is(.input, .select, .textarea):hover:not(:disabled):not(:focus):not(.has-error), .modal .dtp-field:hover:not(:focus-within):not(.is-open):not(.has-error) { border-color: rgba(2, 48, 71, 0.22); }
+.modal :is(.input, .select, .textarea):focus:not(:disabled), .modal .dtp-field:is(.is-open, :focus-within) { border-color: var(--brand); }
+.modal .btn-secondary { border-color: rgba(2, 48, 71, 0.13); box-shadow: none; }

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { TabNav } from '@/components/ui/TabNav'
 
 const TABS = [
   { href: '/keuangan', label: 'Ringkasan' },
@@ -17,7 +18,7 @@ export function FinanceTabs() {
   const sp = useSearchParams()
   const bulan = sp.get('bulan')
   return (
-    <nav className="tabs" aria-label="Bagian Keuangan">
+    <TabNav aria-label="Bagian Keuangan">
       {TABS.map((t) => {
         const on = pathname === t.href
         return (
@@ -26,7 +27,7 @@ export function FinanceTabs() {
           </Link>
         )
       })}
-    </nav>
+    </TabNav>
   )
 }
 

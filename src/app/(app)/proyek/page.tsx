@@ -10,6 +10,7 @@ import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import type { Option, Project } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { NewProjectButton } from './ProjectForms'
+import { TabNav } from '@/components/ui/TabNav'
 
 export const metadata: Metadata = { title: 'Proyek Saya' }
 
@@ -56,13 +57,13 @@ export default async function Page({ searchParams }: PageProps<'/proyek'>) {
       <PageHead title="Proyek Saya" description="Kelompokkan tugas, tahapan, dan catatan; progres dihitung dari tugas atau tahapan proyek."
         actions={<NewProjectButton today={today} goals={goals} />} />
 
-      <nav className="tabs" aria-label="Saring proyek">
+      <TabNav aria-label="Saring proyek">
         {TABS.map((t) => (
           <Link key={t.key} href={hrefWith('/proyek', sp, { tab: t.key || null })} className={`tab${tab.key === t.key ? ' active' : ''}`} aria-current={tab.key === t.key ? 'page' : undefined}>
             {t.label}<span className="tab-count">{counts[t.key]}</span>
           </Link>
         ))}
-      </nav>
+      </TabNav>
 
       <section className="card" aria-labelledby="proj-title">
         <SectionHead quiet id="proj-title" icon={<FolderKanban size={18} />} title={`Proyek ${tab.label.toLowerCase()}`}

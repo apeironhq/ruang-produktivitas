@@ -14,6 +14,7 @@ import type { Task } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { NewTaskButton } from './TaskForm'
 import { TaskCard, TaskRow, type TaskMeta } from './TaskItems'
+import { TabNav } from '@/components/ui/TabNav'
 
 export const metadata: Metadata = { title: 'Tugas & Kegiatan' }
 
@@ -101,13 +102,13 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
       {error && <p className="alert tone-err" role="alert">Gagal memuat data. Muat ulang halaman.</p>}
 
       {view === 'daftar' && (
-        <nav className="tabs" aria-label="Saring status">
+        <TabNav aria-label="Saring status">
           {TABS.map((t) => (
             <Link key={t.key} href={hrefWith('/tugas', sp, { tab: t.key || null })} className={`tab${tab === t.key ? ' active' : ''}`} aria-current={tab === t.key ? 'page' : undefined}>
               {t.label}{counts[t.key] != null && <span className="tab-count">{formatNumber(counts[t.key])}</span>}
             </Link>
           ))}
-        </nav>
+        </TabNav>
       )}
 
       <section className={`card task-section${view === 'daftar' ? ' is-list' : ''}`} aria-labelledby="task-title">

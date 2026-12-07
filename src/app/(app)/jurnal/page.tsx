@@ -13,6 +13,7 @@ import type { JournalEntry } from '@/lib/types'
 import { hrefWith, pageHref, str } from '@/lib/url'
 import { NoteRowActions, RemovableRow } from '@/components/ui/RowActions'
 import { NewJournalButton } from './JournalForm'
+import { TabNav } from '@/components/ui/TabNav'
 
 export const metadata: Metadata = { title: 'Catatan & Jurnal' }
 
@@ -65,7 +66,7 @@ export default async function Page({ searchParams }: PageProps<'/jurnal'>) {
       <PageHead title="Catatan & Jurnal" description="Catatan bebas, jurnal harian, belajar, trading, dan ide — dalam satu tempat."
         actions={<NewJournalButton today={today} goals={options.goals} subjects={options.subjects} projects={options.projects} preset={kind ? { kind: kind as JournalEntry['kind'] } : undefined} />} />
 
-      <nav className="tabs" aria-label="Jenis catatan">
+      <TabNav aria-label="Jenis catatan">
         <Link href={hrefWith('/jurnal', sp, { jenis: null, arsip: null, hal: null })} className={`tab${!kind && !archived ? ' active' : ''}`} aria-current={!kind && !archived ? 'page' : undefined}>Semua</Link>
         {Object.entries(JOURNAL_KIND).map(([k, v]) => (
           <Link key={k} href={hrefWith('/jurnal', sp, { jenis: k, arsip: null, hal: null })} className={`tab${kind === k && !archived ? ' active' : ''}`} aria-current={kind === k && !archived ? 'page' : undefined}>{v.label}</Link>
@@ -74,7 +75,7 @@ export default async function Page({ searchParams }: PageProps<'/jurnal'>) {
         <Link href={hrefWith('/jurnal', sp, { arsip: '1', jenis: null, hal: null })} className={`tab tab-end${archived ? ' active' : ''}`} aria-current={archived ? 'page' : undefined}>
           <Archive size={15} aria-hidden="true" />Arsip{(archivedCount ?? 0) > 0 && <span className="tab-count">{formatNumber(archivedCount ?? 0)}</span>}
         </Link>
-      </nav>
+      </TabNav>
 
       <section className="card" aria-labelledby="note-title">
         <SectionHead quiet id="note-title" icon={<NotebookPen size={18} />} title={archived ? 'Arsip' : kind ? JOURNAL_KIND[kind]!.label : 'Semua catatan'}
