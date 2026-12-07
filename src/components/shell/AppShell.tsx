@@ -201,7 +201,8 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
         style={{ '--i': Math.max(active, 0), '--n': slots } as React.CSSProperties}>
         {BubbleIcon && (
           <span className="bnav-bubble" aria-hidden="true">
-            <svg className="bnav-hump" width="80" height="40" viewBox="0 0 80 40"><path d={`${HUMP} L80 40 L0 40 Z`} className="hump-fill" /></svg>
+            <span className="bnav-hump-glass" style={{ clipPath: `path('${HUMP} L80 37.5 L0 37.5 Z')` }} />
+            <svg className="bnav-hump" width="80" height="38" viewBox="0 0 80 38"><path d={`${HUMP} L80 37.5 L0 37.5 Z`} className="hump-fill" /><path d={HUMP} transform="translate(0 0.75)" className="hump-edge" /></svg>
             <span className="bnav-circle"><BubbleIcon key={bubbleKey} size={23} strokeWidth={2} /></span>
           </span>
         )}
