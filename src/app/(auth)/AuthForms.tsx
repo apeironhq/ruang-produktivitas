@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useToast } from '@/components/ui/Toast'
 import { Field, SubmitButton, errClass, useFormAction } from '@/components/ui/forms'
 import { requestPasswordReset, signIn, signUp, updatePassword } from './actions'
 
@@ -20,15 +21,25 @@ function PasswordInput({ id, name, autoComplete, error }: { id: string; name: st
   )
 }
 
-export function SignInForm({ next, notice }: { next: string; notice: string }) {
+export function SignInForm({ next, notice, flash }: { next: string; notice: string; flash: string }) {
   const { state, onSubmit, clearError, pending, errors } = useFormAction(signIn, { silent: true })
+  const toast = useToast()
+  const router = useRouter()
+  const shown = useRef(false)
+  useEffect(() => {
+    if (!flash || shown.current) return
+    shown.current = true
+    toast.success(flash)
+    // Buang ?keluar=1 dari alamat supaya kabarnya tidak muncul lagi saat halaman dimuat ulang.
+    router.replace(next === '/' ? '/masuk' : `/masuk?next=${encodeURIComponent(next)}`, { scroll: false })
+  }, [flash, next, router, toast])
   return (
     <div>
       <div className="mb-7">
         <h1 className="mb-2">Masuk</h1>
         <p className="text-caption">Masuk untuk membuka ruang produktivitas Anda.</p>
       </div>
-      {notice && <div className="alert mb-5" role="status">{notice}</div>}
+      {notice && <div className="alert tone-warn mb-5" role="alert">{notice}</div>}
       <form onSubmit={onSubmit} onChange={clearError} className="flex flex-col gap-5" noValidate>
         <input type="hidden" name="next" value={next} />
         <Field label="Email" name="email" error={errors.email}>

@@ -332,8 +332,9 @@
   .alert {
     display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem 1rem; border-radius: var(--r);
     font-size: var(--fs-label); line-height: var(--lh-snug);
-    background: var(--bg-subtle); color: var(--text-body); border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.6); color: var(--text-body); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 16px;
   }
+  .alert.tone-err, .alert.tone-warn { background: color-mix(in srgb, var(--tone-bg) 75%, transparent); color: var(--tone-fg); }
   .alert svg { color: var(--text-muted); flex-shrink: 0; margin-top: 2px; }
   .alert.tone-err { color: var(--err); }
   .alert.tone-err svg { color: var(--err); }
