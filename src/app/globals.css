@@ -243,6 +243,10 @@
     transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
   }
   .btn:hover { text-decoration: none; }
+  /* Fokus tombol: tanpa cincin/garis ganda; cukup warna tombol yang berubah (tetap terlihat saat pakai keyboard). */
+  .btn:focus-visible { outline: none; }
+  .btn-primary:focus-visible { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .btn-secondary:focus-visible, .btn-ghost:focus-visible { border-color: var(--brand); color: var(--text-heading); }
   .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--text-inverse); }
   .btn-primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
