@@ -10,6 +10,7 @@ import { InstallApp } from '@/components/pwa/InstallApp'
 import { SettingsNavScroll } from './SettingsNavScroll'
 import { PasswordForm, ProfileForm } from './SettingsForms'
 import { NotificationForm, TelegramLink } from './TelegramCard'
+import { TabNav } from '@/components/ui/TabNav'
 
 export const metadata: Metadata = { title: 'Pengaturan' }
 
@@ -41,7 +42,7 @@ export default async function Page({ searchParams }: PageProps<'/pengaturan'>) {
     <div className="page">
       <PageHead title="Pengaturan" description="Akun, Telegram & pengingat, dan Asisten AI." />
       <div className="settings-layout">
-        <nav className="settings-nav" aria-label="Bagian pengaturan">
+        <TabNav className="settings-nav" aria-label="Bagian pengaturan">
           {SECTIONS.map((s) => {
             const Icon = s.icon
             const on = s.key === section
@@ -53,7 +54,7 @@ export default async function Page({ searchParams }: PageProps<'/pengaturan'>) {
               </Link>
             )
           })}
-        </nav>
+        </TabNav>
         <SettingsNavScroll active={section} />
 
         <div className="settings-main">

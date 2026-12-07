@@ -110,10 +110,10 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
                 <Link href={`/kalender?bulan=${month}&tgl=${sel}`} scroll={false} className={week ? '' : 'on'} aria-current={week ? undefined : 'page'}><CalendarDays size={15} />Bulan</Link>
                 <Link href={`/kalender?tampilan=minggu&tgl=${sel}`} scroll={false} className={week ? 'on' : ''} aria-current={week ? 'page' : undefined}><CalendarRange size={15} />Minggu</Link>
               </div>
-              <div className="flex items-center gap-1.5">
-                <Link href={prevHref} scroll={false} className="btn btn-secondary btn-sm btn-icon" aria-label={week ? 'Minggu sebelumnya' : 'Bulan sebelumnya'}><ChevronLeft size={16} /></Link>
-                <Link href={week ? `/kalender?tampilan=minggu` : '/kalender'} scroll={false} className="btn btn-secondary btn-sm">Hari ini</Link>
-                <Link href={nextHref} scroll={false} className="btn btn-secondary btn-sm btn-icon" aria-label={week ? 'Minggu berikutnya' : 'Bulan berikutnya'}><ChevronRight size={16} /></Link>
+              <div className="month-nav">
+                <Link href={prevHref} scroll={false} className="month-nav-btn" aria-label={week ? 'Minggu sebelumnya' : 'Bulan sebelumnya'}><ChevronLeft size={16} /></Link>
+                <Link href={week ? `/kalender?tampilan=minggu` : '/kalender'} scroll={false} className="month-nav-label">Hari ini</Link>
+                <Link href={nextHref} scroll={false} className="month-nav-btn" aria-label={week ? 'Minggu berikutnya' : 'Bulan berikutnya'}><ChevronRight size={16} /></Link>
               </div>
             </div>
           </div>

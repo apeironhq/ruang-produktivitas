@@ -1642,3 +1642,22 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 .modal :is(.input, .select, .textarea):hover:not(:disabled):not(:focus):not(.has-error), .modal .dtp-field:hover:not(:focus-within):not(.is-open):not(.has-error) { border-color: rgba(2, 48, 71, 0.22); }
 .modal :is(.input, .select, .textarea):focus:not(:disabled), .modal .dtp-field:is(.is-open, :focus-within) { border-color: var(--brand); }
 .modal .btn-secondary { border-color: rgba(2, 48, 71, 0.13); box-shadow: none; }
+
+/* ---------- Navigasi bulan/minggu: tombol bulat ‹ › terpisah + label dalam pil kaca (Keuangan, Transaksi, Kalender) ---------- */
+.month-nav { display: inline-flex; align-items: center; gap: 0.4rem; }
+.month-nav-btn, .month-nav-label { background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 999px; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.month-nav-btn { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; color: var(--text-body); }
+.month-nav-label { display: inline-flex; align-items: center; justify-content: center; height: 36px; min-width: 8.5rem; padding: 0 0.9rem; font-size: var(--fs-label); font-weight: var(--fw-medium); color: var(--text-heading); text-transform: capitalize; white-space: nowrap; }
+a.month-nav-label { min-width: 0; }
+.month-nav-btn:hover, a.month-nav-label:hover { background: rgba(255, 255, 255, 0.92); color: var(--text-heading); }
+.month-nav-btn:focus-visible, a.month-nav-label:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (max-width: 767.98px) { .month-nav-btn, .month-nav-label { height: 40px; } .month-nav-btn { width: 40px; } }
+
+/* Tab Pengaturan: pil kaca meluncur yang sama dengan tab saringan. */
+.settings-nav { position: relative; }
+.settings-link { position: relative; z-index: 1; }
+.settings-nav .tab-glider { z-index: 0; }
+.settings-nav.has-glider .tab-glider { opacity: 1; }
+.settings-nav.has-glider .settings-link.active, .settings-nav.has-glider .settings-link.active:hover { background: none; }
+.settings-nav.has-glider .settings-link.is-pressed { color: var(--brand-ink); }
+.settings-nav.has-glider .settings-link:not(.active):hover { background: rgba(255, 255, 255, 0.45); }

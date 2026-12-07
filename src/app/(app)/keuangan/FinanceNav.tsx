@@ -44,9 +44,11 @@ export function MonthNav({ base, label, prev, next, isCurrent }: { base: string;
   }
   return (
     <div className="flex items-center gap-2">
-      <Link href={href(prev)} className="btn btn-secondary btn-sm btn-icon" aria-label="Bulan sebelumnya" scroll={false}><ChevronLeft size={16} /></Link>
-      <span className="text-label min-w-[8.5rem] text-center capitalize">{label}</span>
-      <Link href={href(next)} className="btn btn-secondary btn-sm btn-icon" aria-label="Bulan berikutnya" scroll={false}><ChevronRight size={16} /></Link>
+      <div className="month-nav">
+        <Link href={href(prev)} className="month-nav-btn" aria-label="Bulan sebelumnya" scroll={false}><ChevronLeft size={16} /></Link>
+        <span className="month-nav-label">{label}</span>
+        <Link href={href(next)} className="month-nav-btn" aria-label="Bulan berikutnya" scroll={false}><ChevronRight size={16} /></Link>
+      </div>
       {!isCurrent && <Link href={href(null)} className="btn btn-ghost btn-sm" scroll={false}>Bulan ini</Link>}
     </div>
   )
