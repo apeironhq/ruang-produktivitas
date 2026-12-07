@@ -112,7 +112,7 @@
   --r-card: 24px;
   --r-canvas: 28px;
   --r-pill: 999px;
-  --h-control: 40px;
+  --h-control: 44px;
   --h-control-sm: 34px;
   --h-control-lg: 46px;
 
@@ -671,7 +671,7 @@
 .tip-date { display: block; color: var(--text-muted); }
 
 /* Auth (layouts/auth.vue) */
-.auth { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 1.5rem 1rem; }
+.auth { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 1.5rem 1rem; background-color: var(--bg-page); background-image: var(--wash); background-attachment: fixed; }
 .auth-footer { font-size: var(--fs-caption); color: var(--text-muted); text-align: center; }
 .auth-card { width: 100%; max-width: 420px; padding: 2rem; --h-control: var(--h-control-lg); }
 .auth-brand { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
@@ -1541,3 +1541,9 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 /* Petunjuk pasang aplikasi (PWA) di Pengaturan. */
 .install-steps { margin: 0; padding-left: 1.25rem; list-style: decimal; display: flex; flex-direction: column; gap: 0.45rem; color: var(--text-body); line-height: 1.5; }
 .install-steps strong { color: var(--text-heading); font-weight: var(--fw-medium); }
+
+/* HP: kolom isian & tombol lebih tinggi (46px) dan huruf 16px — mudah disentuh dan iPhone tidak memperbesar layar saat kolom diketuk. */
+@media (max-width: 767.98px) {
+  :root { --h-control: 46px; }
+  .input, .select, .textarea, .dtp-trigger, .search-input { font-size: 16px; }
+}
