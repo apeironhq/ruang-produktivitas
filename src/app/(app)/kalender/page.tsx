@@ -124,7 +124,7 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
                 const list = byDay.get(d) ?? []
                 return (
                   <div key={d} role="gridcell" className={`cal-wday${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}`}>
-                    <Link href={dayHref(d)} scroll={false} className="cal-whead" aria-label={`${formatDayLong(d)}, ${list.length} agenda`}>
+                    <Link href={dayHref(d)} scroll={false} data-pick className="cal-whead" aria-label={`${formatDayLong(d)}, ${list.length} agenda`}>
                       <span className="cal-wdow">{DOW[i]}</span><span className="cal-num">{Number(d.slice(8))}</span>
                     </Link>
                     <div className="cal-wlist">
@@ -141,7 +141,7 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
                 const list = byDay.get(d) ?? []
                 return (
                   <div key={d} role="gridcell" className={`cal-day${d.startsWith(month) ? '' : ' out'}${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}`}>
-                    <Link href={dayHref(d)} scroll={false} className="cal-hit" aria-label={`${formatDayLong(d)}, ${list.length} agenda`} />
+                    <Link href={dayHref(d)} scroll={false} data-pick className="cal-hit" aria-label={`${formatDayLong(d)}, ${list.length} agenda`} />
                     <span className="cal-num">{Number(d.slice(8))}</span>
                     <div className="cal-evs">
                       {list.slice(0, 3).map((e) => chip(e))}

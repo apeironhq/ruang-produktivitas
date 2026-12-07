@@ -9,7 +9,7 @@ import type { AccountWithBalance, Category } from '@/lib/types'
 import { saveAccount, saveAllocation, saveBudget, saveCategory, saveTransaction } from './actions'
 
 const idNum = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
-const rp = (n: number) => `Rp${idNum.format(n)}`
+const rp = (n: number) => `${n < 0 ? '-' : ''}Rp${idNum.format(Math.abs(n))}`
 
 /** Input nominal rupiah: menerima "500.000" atau "500000". */
 function MoneyInput({ name, defaultValue, error, autoFocus }: { name: string; defaultValue?: number | null; error?: string; autoFocus?: boolean }) {
@@ -45,6 +45,13 @@ export function TransactionFormModal({ open, onClose, initial, accounts, categor
   open: boolean; onClose: () => void; initial: TxValues; accounts: AccountWithBalance[]; categories: Category[]
 }) {
   const [kind, setKind] = useState(initial.kind)
+  const [from, setFrom] = useState(initial.account_id)
+  const [to, setTo] = useState(initial.to_account_id ?? '')
+  // Rekening asal diganti jadi sama dengan tujuan → tujuan pindah ke rekening lain.
+  const changeFrom = (id: string) => {
+    setFrom(id)
+    if (id === to) setTo(accounts.find((a) => a.id !== id)?.id ?? '')
+  }
   const editing = !!(initial.id || initial.group_id)
   const cats = categories.filter((c) => c.type === kind)
   return (
@@ -69,15 +76,15 @@ export function TransactionFormModal({ open, onClose, initial, accounts, categor
               <DateTimePicker id="occurred_on" name="occurred_on" mode="date" quick="past" defaultValue={initial.occurred_on} invalid={!!errors.occurred_on} required />
             </Field>
             <Field label={kind === 'transfer' ? 'Dari rekening' : 'Rekening'} name="account_id" error={errors.account_id}>
-              <select id="account_id" name="account_id" className="select" defaultValue={initial.account_id}>
+              <select id="account_id" name="account_id" className="select" value={from} onChange={(e) => changeFrom(e.target.value)}>
                 {accounts.map((a) => <option key={a.id} value={a.id}>{a.name} · {rp(a.balance)}</option>)}
               </select>
             </Field>
             {kind === 'transfer' ? (
               <Field label="Ke rekening" name="to_account_id" error={errors.to_account_id}>
-                <select id="to_account_id" name="to_account_id" className={`select${errClass(errors, 'to_account_id')}`} defaultValue={initial.to_account_id ?? ''}>
+                <select id="to_account_id" name="to_account_id" className={`select${errClass(errors, 'to_account_id')}`} value={to} onChange={(e) => setTo(e.target.value)}>
                   <option value="">— Pilih —</option>
-                  {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  {accounts.map((a) => <option key={a.id} value={a.id} disabled={a.id === from}>{a.name}</option>)}
                 </select>
               </Field>
             ) : (
@@ -203,18 +210,24 @@ export function BudgetButton({ categories, month, monthLabel, preset, label = 'A
 // =====================================================================
 // Kategori
 // =====================================================================
-export function CategoryButton() {
+/** Tanpa `category` → tambah kategori; dengan `category` → tombol ikon untuk mengganti nama. */
+export function CategoryButton({ category }: { category?: Category } = {}) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}><Plus size={15} />Kategori</button>
+      {category
+        ? <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Ganti nama kategori ${category.name}`} onClick={() => setOpen(true)}><Pencil size={15} /></button>
+        : <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}><Plus size={15} />Kategori</button>}
       {open && (
-        <FormModal open onClose={() => setOpen(false)} action={saveCategory} icon={<Tags size={18} />} size="sm" title="Kategori baru" submitLabel="Tambah">
+        <FormModal open onClose={() => setOpen(false)} action={saveCategory} icon={<Tags size={18} />} size="sm"
+          title={category ? 'Ganti nama kategori' : 'Kategori baru'} submitLabel={category ? 'Simpan' : 'Tambah'}>
           {(errors) => (
             <div className="form-stack">
-              <Choices name="type" label="Jenis" defaultValue="pengeluaran" options={[{ value: 'pengeluaran', title: 'Pengeluaran' }, { value: 'pemasukan', title: 'Pemasukan' }]} />
+              {category
+                ? <><input type="hidden" name="id" value={category.id} /><input type="hidden" name="type" value={category.type} /></>
+                : <Choices name="type" label="Jenis" defaultValue="pengeluaran" options={[{ value: 'pengeluaran', title: 'Pengeluaran' }, { value: 'pemasukan', title: 'Pemasukan' }]} />}
               <Field label="Nama" name="name" error={errors.name}>
-                <input id="name" name="name" className={`input${errClass(errors, 'name')}`} maxLength={60} required placeholder="Mis. Kuota internet" />
+                <input id="name" name="name" className={`input${errClass(errors, 'name')}`} maxLength={60} required placeholder="Mis. Kuota internet" defaultValue={category?.name} />
               </Field>
             </div>
           )}

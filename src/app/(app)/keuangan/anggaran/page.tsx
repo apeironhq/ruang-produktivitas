@@ -113,6 +113,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
                 {categories.filter((c) => c.type === type).map((c) => (
                   <li key={c.id} className="item">
                     <span className="item-title flex-1 min-w-0 truncate">{c.name}</span>
+                    <CategoryButton category={c} />
                     <ConfirmButton action={deleteCategory.bind(null, c.id)} title="Hapus kategori?" message={`Kategori "${c.name}" dihapus. Transaksi lamanya menjadi tanpa kategori dan anggarannya ikut terhapus.`}
                       className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus kategori ${c.name}`}><Trash2 size={15} /></ConfirmButton>
                   </li>

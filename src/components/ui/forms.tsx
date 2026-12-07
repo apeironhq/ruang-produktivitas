@@ -1,11 +1,12 @@
 'use client'
 
-import { startTransition, useActionState, useEffect, useRef } from 'react'
+import { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import type { ActionState } from '@/lib/action'
 import { Modal, type ModalProps } from './Modal'
 import { useToast } from './Toast'
+import { FIELD_CHANGE_EVENT } from './DateTimePicker'
 
 type FormAction = (prev: ActionState, formData: FormData) => Promise<ActionState>
 
@@ -61,11 +62,30 @@ export function useFormAction(action: FormAction, opts: { onSuccess?: (s: NonNul
     if (state.ok) {
       if (!opts.silent) toast.success(state.message)
       onSuccess.current?.(state)
-    } else if (!state.errors) {
+    } else if (!state.errors && !opts.silent) {
+      // Form senyap (masuk/daftar) sudah menampilkan pesannya di dalam form.
       toast.error(state.message)
     }
   }, [state, toast, opts.silent])
-  return { state, formAction, onSubmit, pending, errors: state?.ok === false ? state.errors ?? {} : {} }
+  // Kesalahan per field hilang begitu field itu diubah, tanpa menunggu kirim ulang.
+  const [fixed, setFixed] = useState<{ ts: number; names: string[] }>({ ts: 0, names: [] })
+  const all = state?.ok === false ? state.errors ?? {} : {}
+  const clearName = (name: string) => {
+    if (!name || !state || !all[name]) return
+    setFixed((f) => (f.ts === state.ts ? (f.names.includes(name) ? f : { ts: f.ts, names: [...f.names, name] }) : { ts: state.ts, names: [name] }))
+  }
+  const clearError = (e: React.FormEvent<HTMLFormElement>) => clearName((e.target as HTMLInputElement).name)
+  // Pemilih tanggal memakai input tersembunyi (tanpa event change) → dengarkan event-nya sendiri.
+  const clearRef = useRef(clearName)
+  useEffect(() => { clearRef.current = clearName })
+  useEffect(() => {
+    const on = (e: Event) => clearRef.current(String((e as CustomEvent).detail ?? ''))
+    document.addEventListener(FIELD_CHANGE_EVENT, on)
+    return () => document.removeEventListener(FIELD_CHANGE_EVENT, on)
+  }, [])
+  const hidden = state && fixed.ts === state.ts ? fixed.names : []
+  const errors = hidden.length ? Object.fromEntries(Object.entries(all).filter(([k]) => !hidden.includes(k))) : all
+  return { state, formAction, onSubmit, clearError, pending, errors }
 }
 
 /** Modal berisi form yang dikirim ke Server Action. Tertutup otomatis bila berhasil. */
@@ -76,7 +96,7 @@ export function FormModal({ action, onClose, submitLabel = 'Simpan', children, r
   children: (errors: Record<string, string>) => React.ReactNode
 }) {
   const router = useRouter()
-  const { state, onSubmit, pending, errors } = useFormAction(action, {
+  const { state, onSubmit, clearError, pending, errors } = useFormAction(action, {
     onSuccess: (s) => {
       onClose()
       if (redirectTo && s.id) router.push(redirectTo(s.id))
@@ -86,7 +106,7 @@ export function FormModal({ action, onClose, submitLabel = 'Simpan', children, r
     <Modal
       {...modal}
       onClose={onClose}
-      as={(inner) => <form onSubmit={onSubmit} className="modal-form" noValidate>{inner}</form>}
+      as={(inner) => <form onSubmit={onSubmit} onChange={clearError} className="modal-form" noValidate>{inner}</form>}
       footer={
         <>
           <button type="button" className="btn btn-secondary" onClick={onClose}>Batal</button>
@@ -94,7 +114,7 @@ export function FormModal({ action, onClose, submitLabel = 'Simpan', children, r
         </>
       }
     >
-      {state && !state.ok && state.errors && <p className="alert tone-err mb-5" role="alert">{state.message}</p>}
+      {state && !state.ok && state.errors && Object.keys(errors).length > 0 && <p className="alert tone-err mb-5" role="alert">{state.message}</p>}
       {children(errors)}
     </Modal>
   )

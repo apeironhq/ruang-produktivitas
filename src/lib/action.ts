@@ -72,12 +72,15 @@ export const zOptLocalDateTime = z
   .preprocess(blankToUndef, z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Waktu tidak valid.').optional())
   .transform((v) => v ?? null)
 
+/** Kosong → undefined (pesan "wajib diisi"); teks bukan angka → NaN (pesan "harus berupa angka"). */
+const toNumberInput = (v: unknown) => (v == null || (typeof v === 'string' && v.trim() === '') ? undefined : parseIdNumber(v) ?? Number.NaN)
+
 export const zNumber = (label = 'Nilai') =>
-  z.preprocess((v) => parseIdNumber(v) ?? undefined, z.number({ error: `${label} harus berupa angka.` })
+  z.preprocess(toNumberInput, z.number({ error: (iss) => (iss.input === undefined ? `${label} wajib diisi.` : `${label} harus berupa angka.`) })
     .refine((n) => Math.abs(n) < 1e16, `${label} terlalu besar.`))
 
 export const zInt = (min: number, max: number, label = 'Nilai') =>
-  z.preprocess((v) => parseIdNumber(v) ?? undefined, z.number({ error: `${label} harus berupa angka.` })
+  z.preprocess(toNumberInput, z.number({ error: (iss) => (iss.input === undefined ? `${label} wajib diisi.` : `${label} harus berupa angka.`) })
     .int(`${label} harus bilangan bulat.`).min(min, `${label} minimal ${min}.`).max(max, `${label} maksimal ${max}.`))
 
 export const zCheckbox = z.preprocess((v) => v === 'on' || v === 'true' || v === '1', z.boolean())

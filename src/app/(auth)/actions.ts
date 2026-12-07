@@ -2,11 +2,13 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { createClient as createPlainClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { fail, ok, parseForm, type ActionState } from '@/lib/action'
 import { createClient } from '@/lib/supabase/server'
 
-const emailSchema = z.email('Format email tidak valid.').trim().toLowerCase().max(254)
+const emailSchema = z.string({ error: 'Email wajib diisi.' }).trim().min(1, 'Email wajib diisi.').toLowerCase().max(254, 'Email terlalu panjang.')
+  .pipe(z.email('Format email tidak valid.'))
 /** Teks galat field email bila sudah terdaftar — dipakai form untuk menampilkan tautan Masuk / Lupa password. */
 const EMAIL_TERDAFTAR = 'Email ini sudah terdaftar.'
 const EMAIL_TERDAFTAR_PESAN = 'Email ini sudah terdaftar. Silakan masuk, atau atur ulang password bila lupa.'
@@ -88,6 +90,33 @@ export async function updatePassword(_: ActionState, formData: FormData): Promis
     if (error.code === 'same_password') return fail('Password baru harus berbeda dari password lama.')
     if (error.code === 'weak_password') return fail('Password terlalu lemah.')
     return fail('Gagal mengubah password. Tautan mungkin sudah kedaluwarsa.')
+  }
+  return ok('Password berhasil diperbarui.')
+}
+
+/** Ganti password dari Pengaturan: wajib memasukkan password saat ini lebih dulu. */
+export async function changePassword(_: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = parseForm(z.object({
+    current: z.string().min(1, 'Password saat ini wajib diisi.'),
+    password: passwordSchema,
+    confirm: z.string(),
+  }).refine((v) => v.password === v.confirm, { message: 'Konfirmasi password tidak sama.', path: ['confirm'] }), formData)
+  if (parsed.error) return parsed.error
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user?.email) return fail('Sesi berakhir. Silakan masuk lagi.')
+  // Cek password lama dengan klien terpisah tanpa cookie, agar sesi yang sedang dipakai tidak tersentuh.
+  const verifier = createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+  const { error: wrong } = await verifier.auth.signInWithPassword({ email: user.email, password: parsed.data.current })
+  if (wrong) return fail('Periksa kembali isian yang ditandai.', { current: 'Password saat ini salah.' })
+  await verifier.auth.signOut({ scope: 'local' })
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password })
+  if (error) {
+    if (error.code === 'same_password') return fail('Periksa kembali isian yang ditandai.', { password: 'Password baru harus berbeda dari password saat ini.' })
+    if (error.code === 'weak_password') return fail('Periksa kembali isian yang ditandai.', { password: 'Password terlalu lemah.' })
+    return fail('Gagal mengubah password. Coba lagi.')
   }
   return ok('Password berhasil diperbarui.')
 }

@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { dbError, fail, ok, parseForm, zDay, zEnum, zNumber, zOptDay, zOptText, zOptUuid, zText, zUuid, type ActionState } from '@/lib/action'
-import { parseIdNumber } from '@/lib/format'
+import { formatNumber, formatRupiah, parseIdNumber } from '@/lib/format'
 import { todayIn } from '@/lib/dates'
 import { createClient, getCurrentUser } from '@/lib/supabase/server'
 
@@ -73,12 +73,26 @@ export async function saveGoal(_: ActionState, formData: FormData): Promise<Acti
   const { data, error } = await supabase.from('goals').insert(row).select('id').single()
   if (error) return dbError(error)
   // Tahapan cepat: "25jt, 50jt" atau "25.000.000; 50.000.000" atau "3, 6, 9"
-  const thresholds = v.milestones.split(/[;\n]|,(?!\d{3})/).map((s) => parseMilestone(s)).filter((n): n is number => n !== null).slice(0, 20)
+  const thresholds = splitMilestones(v.milestones).slice(0, 20)
   if (thresholds.length) {
     await supabase.from('goal_milestones').insert(thresholds.map((threshold) => ({ goal_id: data.id, threshold, title: '' })))
   }
   revalidateGoals(data.id)
   return ok('Target dibuat.', data.id)
+}
+
+/** Pisah daftar tahapan tanpa memecah desimal: "2,5jt" tetap satu, "3,6,9" jadi tiga. */
+function splitMilestones(text: string): number[] {
+  const out: number[] = []
+  for (const part of text.split(/[;\n]|,\s+/)) {
+    const one = parseMilestone(part)
+    if (one !== null) { out.push(one); continue }
+    for (const sub of part.split(',')) {
+      const n = parseMilestone(sub)
+      if (n !== null) out.push(n)
+    }
+  }
+  return out
 }
 
 function parseMilestone(raw: string): number | null {
@@ -104,9 +118,15 @@ export async function addContribution(_: ActionState, formData: FormData): Promi
   if (parsed.error) return parsed.error
   const v = parsed.data
   const supabase = await createClient()
-  const { data: goal } = await supabase.from('goals').select('progress_source').eq('id', v.goal_id).maybeSingle()
+  const { data: goal } = await supabase.from('goals').select('progress_source, metric_type, start_value').eq('id', v.goal_id).maybeSingle()
   if (!goal) return fail('Target tidak ditemukan.')
   if (goal.progress_source !== 'manual') return fail('Progres target ini dihitung otomatis dari modul/tugas, bukan kontribusi manual.')
+  const { data: prog } = await supabase.from('goal_progress').select('current_value').eq('goal_id', v.goal_id).maybeSingle()
+  const current = Number(prog?.current_value ?? goal.start_value ?? 0)
+  if (v.mode === 'kurang' && v.amount > current) {
+    const shown = goal.metric_type === 'rupiah' ? formatRupiah(current) : formatNumber(current)
+    return fail('Periksa kembali isian yang ditandai.', { amount: `Melebihi nilai saat ini (${shown}).` })
+  }
   const { error } = await supabase.from('goal_progress_events').insert({
     goal_id: v.goal_id, value: v.mode === 'kurang' ? -v.amount : v.amount, note: v.note, occurred_on: v.occurred_on,
   })

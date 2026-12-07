@@ -123,13 +123,13 @@ function PromptToggle({ on }: { on: boolean }) {
 
 /** Notifikasi otomatis sebagai baris pengaturan: keterangan di kiri, kontrol (aktif + jam) di kanan. */
 export function NotificationForm({ digest, digestTime, evening, eveningTime }: { digest: boolean; digestTime: string; evening: boolean; eveningTime: string }) {
-  const { onSubmit, pending, errors } = useFormAction(saveNotifications)
+  const { onSubmit, clearError, pending, errors } = useFormAction(saveNotifications)
   const rows = [
     { key: 'digest', title: 'Ringkasan pagi', desc: 'Agenda hari ini, tugas terlambat, dan kebiasaan yang belum di-check-in.', on: digest, time: digestTime },
     { key: 'evening', title: 'Cek tugas sore', desc: 'Tugas hari ini yang belum selesai — hanya dikirim bila masih ada.', on: evening, time: eveningTime },
   ]
   return (
-    <form onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} onChange={clearError} noValidate>
       {rows.map((r) => (
         <div key={r.key} className="set-row">
           <div className="min-w-0">

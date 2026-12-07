@@ -2,7 +2,7 @@
 
 import { Check, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useOptimisticToggle, useRunAction } from '@/components/ui/actions'
+import { ConfirmButton, useOptimisticToggle } from '@/components/ui/actions'
 import { Field, FormModal, errClass } from '@/components/ui/forms'
 import type { Subtask } from '@/lib/types'
 import { addSubtask, deleteSubtask, toggleSubtask } from '../actions'
@@ -36,7 +36,6 @@ export function Subtasks({ taskId, items }: { taskId: string; items: Subtask[] }
 }
 
 function SubtaskRow({ s, taskId }: { s: Subtask; taskId: string }) {
-  const { pending, run } = useRunAction()
   const check = useOptimisticToggle(s.is_completed)
   return (
     <li className={`item${check.checked ? ' is-done' : ''}`}>
@@ -46,8 +45,8 @@ function SubtaskRow({ s, taskId }: { s: Subtask; taskId: string }) {
         {check.checked && <Check size={14} strokeWidth={3} aria-hidden="true" />}
       </button>
       <span className="item-title flex-1 min-w-0">{s.title}</span>
-      <button type="button" className="btn btn-ghost btn-sm btn-icon is-danger" aria-label={`Hapus subtugas ${s.title}`} disabled={pending}
-        onClick={() => run(() => deleteSubtask(s.id, taskId), { silent: true })}><Trash2 size={15} /></button>
+      <ConfirmButton action={() => deleteSubtask(s.id, taskId)} title="Hapus subtugas?" message={`"${s.title}" akan dihapus dari tugas ini.`}
+        className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus subtugas ${s.title}`}><Trash2 size={15} /></ConfirmButton>
     </li>
   )
 }

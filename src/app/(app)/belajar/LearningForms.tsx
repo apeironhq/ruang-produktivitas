@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react'
 import { useOptimisticToggle, useRunAction } from '@/components/ui/actions'
 import { Field, FormModal, errClass } from '@/components/ui/forms'
 import { SOURCE_TYPE } from '@/lib/labels'
-import type { Module, Option, Source } from '@/lib/types'
+import type { Module, Option, Session, Source } from '@/lib/types'
 import { addModules, deleteModule, logSession, moveModule, saveSource, saveSubject, setModuleApplicable, setModuleDone } from './actions'
 
 // ---------- Bidang ----------
@@ -91,24 +91,37 @@ export function SessionButton({ subjects, defaultSubjectId, today, className = '
   )
 }
 
-/** Popup catat sesi belajar (dipakai tombol halaman & menu Tambah di topbar). */
-export function SessionFormModal({ open, onClose, subjects, defaultSubjectId, today }: {
-  open: boolean; onClose: () => void; subjects: SubjectBundle[]; defaultSubjectId?: string; today: string
+/** Tombol ikon ubah sesi di Riwayat sesi. */
+export function EditSessionButton({ session, subjects, today }: { session: Session; subjects: SubjectBundle[]; today: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Ubah sesi" onClick={() => setOpen(true)}><Pencil size={15} /></button>
+      {open && <SessionFormModal open onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={session.subject_id} today={today} initial={session} />}
+    </>
+  )
+}
+
+/** Popup catat/ubah sesi belajar (dipakai tombol halaman, Riwayat sesi & menu Tambah di topbar). */
+export function SessionFormModal({ open, onClose, subjects, defaultSubjectId, today, initial }: {
+  open: boolean; onClose: () => void; subjects: SubjectBundle[]; defaultSubjectId?: string; today: string; initial?: Session
 }) {
-  const [subjectId, setSubjectId] = useState(defaultSubjectId ?? subjects[0]?.id ?? '')
-  const [sourceId, setSourceId] = useState('')
-  const [moduleId, setModuleId] = useState('')
+  const [subjectId, setSubjectId] = useState(initial?.subject_id ?? defaultSubjectId ?? subjects[0]?.id ?? '')
+  const [sourceId, setSourceId] = useState(initial?.source_id ?? '')
+  const [moduleId, setModuleId] = useState(initial?.module_id ?? '')
   const subject = useMemo(() => subjects.find((s) => s.id === subjectId), [subjects, subjectId])
   const source = subject?.sources.find((s) => s.id === sourceId)
-  const openModules = subject?.modules.filter((m) => !m.completed_at) ?? []
+  // Saat mengubah, modul sesi itu tetap bisa dipilih walau sudah selesai.
+  const openModules = subject?.modules.filter((m) => !m.completed_at || m.id === initial?.module_id) ?? []
   const setOpen = (v: boolean) => { if (!v) onClose() }
   return (
     <>
       {open && (
         <FormModal open={open} onClose={() => setOpen(false)} action={logSession} size="lg" icon={<Clock size={18} />}
-          title="Catat sesi belajar" subtitle="Durasi, posisi terakhir, ringkasan, kendala, dan langkah berikutnya." submitLabel="Simpan sesi">
+          title={initial ? 'Ubah sesi belajar' : 'Catat sesi belajar'} subtitle="Durasi, posisi terakhir, ringkasan, kendala, dan langkah berikutnya." submitLabel={initial ? 'Simpan perubahan' : 'Simpan sesi'}>
           {(errors) => (
             <div className="form-stack">
+              {initial && <input type="hidden" name="id" value={initial.id} />}
               <div className="form-grid form-grid-2">
                 <Field label="Bidang belajar" name="subject_id" error={errors.subject_id}>
                   <select id="subject_id" name="subject_id" className="select" value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setSourceId(''); setModuleId('') }}>
@@ -116,7 +129,7 @@ export function SessionFormModal({ open, onClose, subjects, defaultSubjectId, to
                   </select>
                 </Field>
                 <Field label="Tanggal" name="session_date" error={errors.session_date}>
-                  <DateTimePicker id="session_date" name="session_date" mode="date" quick="past" defaultValue={today} invalid={!!errors.session_date} required />
+                  <DateTimePicker id="session_date" name="session_date" mode="date" quick="past" defaultValue={initial?.session_date ?? today} invalid={!!errors.session_date} required />
                 </Field>
                 <Field label="Sumber" name="source_id" hint={source?.position ? `Posisi terakhir: ${source.position}` : 'Opsional'}>
                   <select id="source_id" name="source_id" className="select" value={sourceId} onChange={(e) => setSourceId(e.target.value)}>
@@ -131,27 +144,27 @@ export function SessionFormModal({ open, onClose, subjects, defaultSubjectId, to
                   </select>
                 </Field>
                 <Field label="Durasi (menit)" name="duration_minutes" error={errors.duration_minutes}>
-                  <input id="duration_minutes" name="duration_minutes" inputMode="numeric" className={`input${errClass(errors, 'duration_minutes')}`} defaultValue="60" required />
+                  <input id="duration_minutes" name="duration_minutes" inputMode="numeric" className={`input${errClass(errors, 'duration_minutes')}`} defaultValue={String(initial?.duration_minutes ?? 60)} required />
                 </Field>
                 <Field label="Posisi terakhir" name="position" hint={sourceId ? 'Disimpan juga ke sumber' : 'Bab, halaman, menit video, modul'}>
-                  <input id="position" name="position" className="input" maxLength={120} placeholder="Mis. Modul 7 dari 10" defaultValue={source?.position ?? ''} key={sourceId} />
+                  <input id="position" name="position" className="input" maxLength={120} placeholder="Mis. Modul 7 dari 10" defaultValue={sourceId === (initial?.source_id ?? '') && initial ? initial.position : source?.position ?? ''} key={sourceId} />
                 </Field>
               </div>
               {moduleId && (
                 <label className="flex items-center gap-2 text-label"><input type="checkbox" name="complete_module" className="checkbox" />Tandai modul ini selesai</label>
               )}
               <Field label="Materi" name="material">
-                <input id="material" name="material" className="input" maxLength={200} placeholder="Mis. Autentikasi menggunakan Supabase" />
+                <input id="material" name="material" className="input" maxLength={200} placeholder="Mis. Autentikasi menggunakan Supabase" defaultValue={initial?.material} />
               </Field>
               <Field label="Ringkasan" name="summary">
-                <textarea id="summary" name="summary" className="textarea" rows={3} maxLength={4000} placeholder="Apa yang sudah dipahami?" />
+                <textarea id="summary" name="summary" className="textarea" rows={3} maxLength={4000} placeholder="Apa yang sudah dipahami?" defaultValue={initial?.summary} />
               </Field>
               <div className="form-grid form-grid-2">
                 <Field label="Kendala" name="obstacles">
-                  <textarea id="obstacles" name="obstacles" className="textarea" rows={2} maxLength={2000} />
+                  <textarea id="obstacles" name="obstacles" className="textarea" rows={2} maxLength={2000} defaultValue={initial?.obstacles} />
                 </Field>
                 <Field label="Langkah berikutnya" name="next_steps">
-                  <textarea id="next_steps" name="next_steps" className="textarea" rows={2} maxLength={2000} />
+                  <textarea id="next_steps" name="next_steps" className="textarea" rows={2} maxLength={2000} defaultValue={initial?.next_steps} />
                 </Field>
               </div>
             </div>

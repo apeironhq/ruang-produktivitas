@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { dbError, fail, ok, parseForm, zDay, zEnum, zNumber, zOptText, zOptUuid, zText, zUuid, type ActionState } from '@/lib/action'
+import { formatRupiah } from '@/lib/format'
 import { createClient } from '@/lib/supabase/server'
 
 function revalidateFinance() {
@@ -69,11 +70,35 @@ const txSchema = z.object({
   }
 })
 
+type Supa = Awaited<ReturnType<typeof createClient>>
+
+/** Saldo rekening yang bisa dipakai, tanpa menghitung transaksi lama yang sedang diubah. */
+async function spendable(supabase: Supa, accountId: string, id: string | null, groupId: string | null): Promise<number> {
+  const { data: bal } = await supabase.from('account_balances').select('balance').eq('account_id', accountId).maybeSingle()
+  let n = Number(bal?.balance ?? 0)
+  if (id || groupId) {
+    const q = supabase.from('transactions').select('type, amount').eq('account_id', accountId)
+    const { data: old } = groupId ? await q.eq('transfer_group_id', groupId) : await q.eq('id', id as string)
+    for (const r of old ?? []) {
+      const sign = r.type === 'pemasukan' || r.type === 'transfer_masuk' ? 1 : -1
+      n -= sign * Number(r.amount)
+    }
+  }
+  return n
+}
+
 export async function saveTransaction(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = parseForm(txSchema, formData)
   if (parsed.error) return parsed.error
   const v = parsed.data
   const supabase = await createClient()
+
+  if (v.kind !== 'pemasukan') {
+    const avail = await spendable(supabase, v.account_id, v.id, v.group_id)
+    if (v.amount > avail) {
+      return fail('Periksa kembali isian yang ditandai.', { amount: `Melebihi saldo rekening ini (${formatRupiah(avail)}).` })
+    }
+  }
 
   if (v.kind === 'transfer') {
     // Mengubah transaksi biasa menjadi transfer: hapus baris lama lebih dulu.
@@ -117,14 +142,17 @@ export async function deleteTransaction(id: string, groupId: string | null): Pro
 
 // ---------- Kategori ----------
 export async function saveCategory(_: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = parseForm(z.object({ name: zText(60, 'Nama kategori'), type: zEnum(['pemasukan', 'pengeluaran'] as const, 'Jenis') }), formData)
+  const parsed = parseForm(z.object({ id: zOptUuid, name: zText(60, 'Nama kategori'), type: zEnum(['pemasukan', 'pengeluaran'] as const, 'Jenis') }), formData)
   if (parsed.error) return parsed.error
+  const { id, ...row } = parsed.data
   const supabase = await createClient()
-  const { error } = await supabase.from('transaction_categories').insert(parsed.data)
+  const { error } = id
+    ? await supabase.from('transaction_categories').update({ name: row.name }).eq('id', id)
+    : await supabase.from('transaction_categories').insert(row)
   if (error?.code === '23505') return fail('Periksa kembali isian yang ditandai.', { name: 'Kategori dengan nama ini sudah ada.' })
   if (error) return dbError(error)
   revalidateFinance()
-  return ok('Kategori ditambahkan.')
+  return ok(id ? 'Nama kategori diperbarui.' : 'Kategori ditambahkan.')
 }
 
 export async function deleteCategory(id: string): Promise<ActionState> {
@@ -195,11 +223,11 @@ export async function saveAllocation(_: ActionState, formData: FormData): Promis
   if (v.mode === 'alokasi') {
     const { data: bal } = await supabase.from('account_balances').select('balance, allocated').eq('account_id', v.account_id).maybeSingle()
     const free = Number(bal?.balance ?? 0) - Number(bal?.allocated ?? 0)
-    if (v.amount > free) return fail('Periksa kembali isian yang ditandai.', { amount: `Melebihi dana bebas rekening ini (${new Intl.NumberFormat('id-ID').format(Math.max(0, free))}).` })
+    if (v.amount > free) return fail('Periksa kembali isian yang ditandai.', { amount: `Melebihi dana bebas rekening ini (${formatRupiah(Math.max(0, free))}).` })
   } else {
     const { data: rows } = await supabase.from('goal_allocations').select('amount').eq('goal_id', v.goal_id).eq('account_id', v.account_id)
     const held = (rows ?? []).reduce((n, r) => n + Number(r.amount), 0)
-    if (v.amount > held) return fail('Periksa kembali isian yang ditandai.', { amount: `Dana target di rekening ini hanya ${new Intl.NumberFormat('id-ID').format(Math.max(0, held))}.` })
+    if (v.amount > held) return fail('Periksa kembali isian yang ditandai.', { amount: `Dana target di rekening ini hanya ${formatRupiah(Math.max(0, held))}.` })
   }
   const { data: goal } = await supabase.from('goals').select('progress_source').eq('id', v.goal_id).maybeSingle()
   if (goal?.progress_source !== 'alokasi') return fail('Target ini tidak memakai alokasi tabungan.')

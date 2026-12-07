@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { Field, SubmitButton, errClass, useFormAction } from '@/components/ui/forms'
-import { updatePassword } from '@/app/(auth)/actions'
+import { changePassword } from '@/app/(auth)/actions'
 import { saveProfile } from './actions'
 
 const ZONES = [
@@ -17,10 +17,10 @@ const ZONES = [
 ]
 
 export function ProfileForm({ name, timezone, email }: { name: string; timezone: string; email: string }) {
-  const { onSubmit, pending, errors } = useFormAction(saveProfile)
+  const { onSubmit, clearError, pending, errors } = useFormAction(saveProfile)
   const zones = ZONES.some((z) => z.value === timezone) ? ZONES : [{ value: timezone, label: timezone }, ...ZONES]
   return (
-    <form onSubmit={onSubmit} className="form-stack" noValidate>
+    <form onSubmit={onSubmit} onChange={clearError} className="form-stack" noValidate>
       <Field label="Email" name="email" hint="Email dipakai untuk masuk dan tidak dapat diubah di sini.">
         <input id="email" className="input" value={email} disabled readOnly />
       </Field>
@@ -39,9 +39,12 @@ export function ProfileForm({ name, timezone, email }: { name: string; timezone:
 
 export function PasswordForm() {
   const form = useRef<HTMLFormElement | null>(null)
-  const { onSubmit, pending, errors } = useFormAction(updatePassword, { onSuccess: () => form.current?.reset() })
+  const { onSubmit, clearError, pending, errors } = useFormAction(changePassword, { onSuccess: () => form.current?.reset() })
   return (
-    <form ref={form} onSubmit={onSubmit} className="form-stack" noValidate>
+    <form ref={form} onSubmit={onSubmit} onChange={clearError} className="form-stack" noValidate>
+      <Field label="Password saat ini" name="current" error={errors.current}>
+        <input id="current" name="current" type="password" autoComplete="current-password" className={`input${errClass(errors, 'current')}`} required />
+      </Field>
       <Field label="Password baru" name="password" error={errors.password} hint="Minimal 8 karakter.">
         <input id="password" name="password" type="password" autoComplete="new-password" className={`input${errClass(errors, 'password')}`} required />
       </Field>

@@ -2,6 +2,7 @@
 
 import { Archive, ArchiveRestore, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useQuickAdd } from '@/components/shell/QuickAdd'
 import { useToast } from '@/components/ui/Toast'
 import type { ActionState } from '@/lib/action'
@@ -63,16 +64,21 @@ function ActionMenu({ items, label }: { items: Item[]; label: string }) {
   )
 }
 
-/** Hapus seketika: baris hilang, toast "Urungkan" 5 detik, baru setelah itu benar-benar dihapus. */
+/** Hapus seketika: baris hilang, toast "Urungkan" 8 detik, baru setelah itu benar-benar dihapus. */
 function useUndoableDelete() {
   const row = useContext(RowCtx)
   const toast = useToast()
+  const router = useRouter()
   return (message: string, commit: () => Promise<ActionState>) => {
     row.hide()
     toast.withUndo(message, {
       onUndo: () => row.show(),
       onCommit: () => {
-        commit().then((r) => { if (!r?.ok) { row.show(); toast.error(r?.message ?? 'Gagal menghapus. Coba lagi.') } }).catch(() => { row.show(); toast.error('Gagal menghapus. Coba lagi.') })
+        commit().then((r) => {
+          if (!r?.ok) { row.show(); toast.error(r?.message ?? 'Gagal menghapus. Coba lagi.'); return }
+          // Muat ulang data server agar jumlah "Menampilkan N item" ikut berkurang.
+          router.refresh()
+        }).catch(() => { row.show(); toast.error('Gagal menghapus. Coba lagi.') })
       },
     })
   }

@@ -798,6 +798,8 @@
   background-attachment: local, local, scroll, scroll;
 }
 @media (max-width: 767px) { .items-scroll { max-height: 22rem; } }
+/* Daftar (bukan tabel) tidak boleh ikut bergeser ke samping: overflow-y:auto membuat overflow-x ikut auto. */
+ul.items-scroll, ol.items-scroll { overflow-x: hidden; }
 /* Deskripsi panjang di kepala halaman detail (ClampText). */
 .desc-side { display: none; }
 @media (min-width: 1024px) { .desc-top { display: none; } .desc-side { display: block; } }

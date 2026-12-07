@@ -220,7 +220,7 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
                       </div>
                       <span className="cell-strong whitespace-nowrap" style={{ color: e.value < 0 ? 'var(--err)' : 'var(--text-heading)' }}>{e.value > 0 ? '+' : '−'}{formatMetric(Math.abs(e.value), goal.metric_type, goal.unit_label)}</span>
                       <ConfirmButton action={deleteContribution.bind(null, e.id, goal.id)} title="Hapus kontribusi?" message="Nilai target akan dihitung ulang tanpa kontribusi ini."
-                        className="btn btn-ghost btn-sm btn-icon is-danger -mr-2" ariaLabel="Hapus kontribusi"><Trash2 size={15} /></ConfirmButton>
+                        className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus kontribusi"><Trash2 size={15} /></ConfirmButton>
                     </li>
                   ))}
                 </ul>

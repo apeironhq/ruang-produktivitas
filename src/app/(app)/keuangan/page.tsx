@@ -94,7 +94,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan'>) {
             <KpiCard label="Pengeluaran" value={null} display={formatRupiah(flow.expense)} icon={<ArrowUpRight size={20} strokeWidth={1.9} />} color="var(--c-peach)" href={`/keuangan/transaksi?bulan=${month}&jenis=pengeluaran`}
               series={fin?.expenseDaily} thisWeek={flow.expense} lastWeek={prev.expense} money invert compare={cmp} />
             <KpiCard label="Selisih (arus kas)" value={null} display={`${flow.net < 0 ? '−' : ''}${formatRupiah(Math.abs(flow.net))}`} icon={<Scale size={20} strokeWidth={1.9} />} color="var(--c-peach)"
-              thisWeek={flow.net} lastWeek={prev.net} money compare={cmp} note={flow.net >= 0 ? 'Pemasukan lebih besar' : 'Pengeluaran lebih besar'} />
+              thisWeek={flow.net} lastWeek={prev.net} money compare={cmp} note={flow.net > 0 ? 'Pemasukan lebih besar' : flow.net < 0 ? 'Pengeluaran lebih besar' : flow.income || flow.expense ? 'Pemasukan dan pengeluaran seimbang' : 'Belum ada arus kas'} />
           </div>
 
           <div className="row-2">

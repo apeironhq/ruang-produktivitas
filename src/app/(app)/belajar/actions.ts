@@ -148,6 +148,7 @@ export async function deleteSource(id: string, subjectId: string): Promise<Actio
 // ---------- Sesi belajar ----------
 export async function logSession(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = parseForm(z.object({
+    id: zOptUuid,
     subject_id: zUuid,
     source_id: zOptUuid,
     module_id: zOptUuid,
@@ -161,15 +162,17 @@ export async function logSession(_: ActionState, formData: FormData): Promise<Ac
     complete_module: zCheckbox,
   }), formData)
   if (parsed.error) return parsed.error
-  const { complete_module, ...row } = parsed.data
+  const { complete_module, id, ...row } = parsed.data
   const supabase = await createClient()
-  const { error } = await supabase.from('learning_sessions').insert(row)
+  const { error } = id
+    ? await supabase.from('learning_sessions').update(row).eq('id', id)
+    : await supabase.from('learning_sessions').insert(row)
   if (error) return dbError(error)
   if (complete_module && row.module_id) {
     await supabase.from('learning_modules').update({ completed_at: new Date().toISOString() }).eq('id', row.module_id).is('completed_at', null)
   }
   revalidateLearning(row.subject_id)
-  return ok(`Sesi ${row.duration_minutes} menit dicatat.`)
+  return ok(id ? 'Sesi diperbarui.' : `Sesi ${row.duration_minutes} menit dicatat.`)
 }
 
 export async function deleteSession(id: string, subjectId: string): Promise<ActionState> {

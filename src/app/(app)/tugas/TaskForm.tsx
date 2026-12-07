@@ -68,6 +68,10 @@ export function TaskFormModal({ open, onClose, initial, options }: {
   open: boolean; onClose: () => void; initial: TaskFormValues; options: LinkOptions
 }) {
   const [kind, setKind] = useState(initial.kind)
+  // Jam Selesai bawaan = Mulai + 1 jam, di tanggal yang sama.
+  const [startLocal, setStartLocal] = useState(initial.start_local)
+  const [startDay, startTime] = startLocal ? startLocal.split('T') as [string, string] : ['', '']
+  const endDefaultTime = startTime ? `${String(Math.min(23, Number(startTime.slice(0, 2)) + 1)).padStart(2, '0')}:${startTime.slice(3, 5)}` : '10:00'
   const editing = !!initial.id
   const noun = kind === 'kegiatan' ? 'kegiatan' : 'tugas'
     const hasAdvanced = initial.recurrence !== 'tidak' || initial.remind !== '' || !!initial.category || !!initial.goal_id || !!initial.subject_id || !!initial.project_id || !!initial.description
@@ -102,10 +106,10 @@ export function TaskFormModal({ open, onClose, initial, options }: {
             ) : (
               <>
                 <Field label="Mulai" name="start_at" error={errors.start_at}>
-                  <DateTimePicker id="start_at" name="start_at" defaultValue={initial.start_local} invalid={!!errors.start_at} required />
+                  <DateTimePicker id="start_at" name="start_at" defaultValue={initial.start_local} invalid={!!errors.start_at} required onChange={setStartLocal} />
                 </Field>
                 <Field label="Selesai" name="end_at" error={errors.end_at} hint="Opsional">
-                  <DateTimePicker id="end_at" name="end_at" defaultValue={initial.end_local} defaultTime="10:00" invalid={!!errors.end_at} />
+                  <DateTimePicker id="end_at" name="end_at" defaultValue={initial.end_local} defaultTime={endDefaultTime} defaultDate={startDay || undefined} invalid={!!errors.end_at} />
                 </Field>
                 <Field label="Lokasi" name="location" error={errors.location} className="col-span-full">
                   <div className="relative">

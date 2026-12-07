@@ -11,7 +11,7 @@ import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import type { Module, Option, Session, Source, Subject } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { deleteSession, deleteSource, deleteSubject } from '../actions'
-import { AddModulesButton, EditSubjectButton, ModuleList, SessionButton, SourceButton } from '../LearningForms'
+import { AddModulesButton, EditSessionButton, EditSubjectButton, ModuleList, SessionButton, SourceButton } from '../LearningForms'
 
 export const metadata: Metadata = { title: 'Bidang belajar' }
 
@@ -165,6 +165,7 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
                       </div>
                     )}
                   </div>
+                  <EditSessionButton session={s} subjects={bundle} today={today} />
                   <ConfirmButton action={deleteSession.bind(null, s.id, subject.id)} title="Hapus sesi?" message="Sesi ini akan dihapus dari riwayat dan total durasi."
                     className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus sesi"><Trash2 size={15} /></ConfirmButton>
                 </div>

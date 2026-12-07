@@ -54,9 +54,9 @@ export function AiCard({ info, telegram }: { info: AiInfo | null; telegram: bool
 }
 
 function EndpointForm({ info, onDone }: { info?: AiInfo; onDone?: () => void }) {
-  const { onSubmit, pending, errors } = useFormAction(saveAiEndpoint, { onSuccess: () => onDone?.() })
+  const { onSubmit, clearError, pending, errors } = useFormAction(saveAiEndpoint, { onSuccess: () => onDone?.() })
   return (
-    <form onSubmit={onSubmit} className="form-stack" noValidate>
+    <form onSubmit={onSubmit} onChange={clearError} className="form-stack" noValidate>
       <Field label="Alamat endpoint" name="ai-base" error={errors.base_url} hint="Alamat HTTPS publik berformat OpenAI, biasanya diakhiri /v1.">
         <input id="ai-base" name="base_url" type="url" inputMode="url" autoComplete="off" spellCheck={false} placeholder="https://…/v1"
           defaultValue={info?.baseUrl ?? ''} className={`input${errClass(errors, 'base_url')}`} required />

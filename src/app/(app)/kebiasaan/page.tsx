@@ -5,7 +5,7 @@ import { ActionButton, ConfirmButton } from '@/components/ui/actions'
 import { EmptyState, KpiCard, PageHead, ProgressBar, SectionHead } from '@/components/ui/display'
 import { addDays, todayIn, weekdayMon0 } from '@/lib/dates'
 import { formatDay } from '@/lib/format'
-import { DOW_SHORT, habitStats } from '@/lib/habits'
+import { DOW_SHORT, habitStats, weeklyStreak } from '@/lib/habits'
 import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import type { Habit } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
@@ -29,11 +29,20 @@ export default async function Page({ searchParams }: PageProps<'/kebiasaan'>) {
   for (const c of checkRes.data ?? []) byHabit.set(c.habit_id, [...(byHabit.get(c.habit_id) ?? []), c.checkin_date])
   const active = all.filter((h) => !h.is_archived)
   const shown = showArchived ? all.filter((h) => h.is_archived) : active
-  const stats = new Map(all.map((h) => [h.id, habitStats(byHabit.get(h.id) ?? [], today)]))
+  // Kebiasaan mingguan: streak dihitung dalam minggu (target per minggu tercapai), bukan hari.
+  const stats = new Map(all.map((h) => {
+    const dates = byHabit.get(h.id) ?? []
+    const base = habitStats(dates, today)
+    const weekly = h.frequency === 'mingguan'
+    return [h.id, { ...base, ...(weekly ? weeklyStreak(dates, today, h.times_per_week) : {}), unit: weekly ? 'minggu' : 'hari' }]
+  }))
   const daily = active.filter((h) => h.frequency === 'harian')
   const doneTodayDaily = daily.filter((h) => stats.get(h.id)!.doneToday).length
-  const bestStreak = Math.max(0, ...active.map((h) => stats.get(h.id)!.best))
-  const currentBest = Math.max(0, ...active.map((h) => stats.get(h.id)!.current))
+  // Ringkasan streak memakai kebiasaan harian (satuan hari); bila hanya ada mingguan, pakai minggu.
+  const streakPool = daily.length ? daily : active
+  const streakUnit = daily.length || !active.length ? 'hari' : 'minggu'
+  const bestStreak = Math.max(0, ...streakPool.map((h) => stats.get(h.id)!.best))
+  const currentBest = Math.max(0, ...streakPool.map((h) => stats.get(h.id)!.current))
   // Jumlah check-in per hari, 7 hari terakhir (semua kebiasaan aktif) untuk grafik kecil
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
   const checksPerDay = last7.map((d) => active.filter((h) => (byHabit.get(h.id) ?? []).includes(d)).length)
@@ -47,9 +56,9 @@ export default async function Page({ searchParams }: PageProps<'/kebiasaan'>) {
         <KpiCard label="Check-in hari ini" value={null} display={`${doneTodayDaily}/${daily.length}`} icon={<CalendarCheck size={20} strokeWidth={1.9} />} color="var(--c-blue)"
           caption={daily.length ? (doneTodayDaily === daily.length ? 'Semua kebiasaan harian tuntas' : `${daily.length - doneTodayDaily} kebiasaan harian tersisa`) : 'Belum ada kebiasaan harian'}
           progress={daily.length ? (doneTodayDaily / daily.length) * 100 : undefined} />
-        <KpiCard label="Streak berjalan" value={null} display={`${currentBest} hari`} icon={<Flame size={20} strokeWidth={1.9} />} color="var(--c-peach)" caption="Check-in 7 hari terakhir" series={checksPerDay} />
-        <KpiCard label="Streak terbaik" value={null} display={`${bestStreak} hari`} icon={<Repeat size={20} strokeWidth={1.9} />} color="var(--c-lilac)" href="/pencapaian"
-          caption={bestStreak ? (currentBest >= bestStreak ? 'Streak berjalan menyamai rekor' : `${bestStreak - currentBest} hari lagi menyamai rekor`) : 'Rekor sepanjang waktu'}
+        <KpiCard label="Streak berjalan" value={null} display={`${currentBest} ${streakUnit}`} icon={<Flame size={20} strokeWidth={1.9} />} color="var(--c-peach)" caption="Check-in 7 hari terakhir" series={checksPerDay} />
+        <KpiCard label="Streak terbaik" value={null} display={`${bestStreak} ${streakUnit}`} icon={<Repeat size={20} strokeWidth={1.9} />} color="var(--c-lilac)" href="/pencapaian"
+          caption={bestStreak ? (currentBest >= bestStreak ? 'Streak berjalan menyamai rekor' : `${bestStreak - currentBest} ${streakUnit} lagi menyamai rekor`) : 'Rekor sepanjang waktu'}
           progress={bestStreak ? (currentBest / bestStreak) * 100 : 0} />
       </div>
 
@@ -78,8 +87,8 @@ export default async function Page({ searchParams }: PageProps<'/kebiasaan'>) {
                     <span className="item-title block truncate">{h.name}</span>
                     <span className="meta-row mt-0.5">
                       <span>{weekly ? `Mingguan · ${h.times_per_week}× per minggu` : 'Harian'}</span>
-                      {s.current > 0 && <span className="streak"><Flame size={13} aria-hidden="true" />{s.current} hari</span>}
-                      <span>Terbaik {s.best} hari</span>
+                      {s.current > 0 && <span className="streak"><Flame size={13} aria-hidden="true" />{s.current} {s.unit}</span>}
+                      <span>Terbaik {s.best} {s.unit}</span>
                       <span>{s.total} check-in</span>
                     </span>
                     {weekly && (

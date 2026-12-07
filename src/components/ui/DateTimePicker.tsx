@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 /** Hanya satu pemilih terbuka dalam satu waktu: membuka yang lain menutup (dan menyimpan) yang ini. */
 const OPEN_EVENT = 'dtp:open'
+/** Nilai pemilih berubah — form memakainya untuk menghapus pesan error field ini. */
+export const FIELD_CHANGE_EVENT = 'rp:field-change'
 
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 const DOW = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
@@ -49,12 +51,16 @@ function display(mode: Mode, v: string) {
  *
  * quick: 'future' (Hari ini, Besok, …) untuk tenggat & jadwal; 'past' (Hari ini, Kemarin, …) untuk catatan kejadian.
  */
-export function DateTimePicker({ id, name, defaultValue = '', defaultTime = '09:00', mode = 'datetime', quick = 'future', invalid, required, placeholder, onChange }: {
-  id: string; name: string; defaultValue?: string; defaultTime?: string; mode?: Mode; quick?: 'future' | 'past'
+export function DateTimePicker({ id, name, defaultValue = '', defaultTime = '09:00', defaultDate, mode = 'datetime', quick = 'future', invalid, required, placeholder, onChange }: {
+  id: string; name: string; defaultValue?: string; defaultTime?: string
+  /** tanggal awal saat pemilih dibuka dalam keadaan kosong (mis. ikut tanggal Mulai) */
+  defaultDate?: string
+  mode?: Mode; quick?: 'future' | 'past'
   invalid?: boolean; required?: boolean; placeholder?: string; onChange?: (value: string) => void
 }) {
   const [value, setValueRaw] = useState(defaultValue)
-  const setValue = (v: string) => { setValueRaw(v); onChange?.(v) }
+  const announce = () => document.dispatchEvent(new CustomEvent(FIELD_CHANGE_EVENT, { detail: name }))
+  const setValue = (v: string) => { setValueRaw(v); onChange?.(v); announce() }
   const [open, setOpen] = useState(false)
   const today = ymd(new Date())
   const [draftDate, setDraftDate] = useState('')
@@ -70,7 +76,7 @@ export function DateTimePicker({ id, name, defaultValue = '', defaultTime = '09:
   // Klik di luar / pemilih lain dibuka → simpan pilihan & tutup. Esc → batal.
   useEffect(() => {
     if (!open) return
-    const save = () => { if (draftValue) { setValueRaw(draftValue); onChange?.(draftValue) } setOpen(false) }
+    const save = () => { if (draftValue) { setValueRaw(draftValue); onChange?.(draftValue); document.dispatchEvent(new CustomEvent(FIELD_CHANGE_EVENT, { detail: name })) } setOpen(false) }
     const onDown = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) save() }
     const onOther = (e: Event) => { if ((e as CustomEvent).detail !== panelId) save() }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false) } }
@@ -79,13 +85,13 @@ export function DateTimePicker({ id, name, defaultValue = '', defaultTime = '09:
     const el = root.current
     el?.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener(OPEN_EVENT, onOther); el?.removeEventListener('keydown', onKey) }
-  }, [open, panelId, draftValue, onChange])
+  }, [open, panelId, draftValue, onChange, name])
 
   function openPanel() {
     const [d, t] = split(mode, value)
-    setDraftDate(d)
+    setDraftDate(d || (defaultDate ?? ''))
     setDraftTime(t || defaultTime)
-    setView((d || today).slice(0, 7))
+    setView((d || defaultDate || today).slice(0, 7))
     setOpen(true)
     document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: panelId }))
   }
