@@ -1469,3 +1469,7 @@ a.item-link:hover { background: var(--bg-subtle); }
   .notif-pop .search-title, .notif-pop .notif-item:not(.is-read) .search-title { font-size: 0.75rem; }
   .notif-pop .notif-row { padding: 0.5rem 0.8rem; }
 }
+
+/* Petunjuk pasang aplikasi (PWA) di Pengaturan. */
+.install-steps { margin: 0; padding-left: 1.25rem; list-style: decimal; display: flex; flex-direction: column; gap: 0.45rem; color: var(--text-body); line-height: 1.5; }
+.install-steps strong { color: var(--text-heading); font-weight: var(--fw-medium); }

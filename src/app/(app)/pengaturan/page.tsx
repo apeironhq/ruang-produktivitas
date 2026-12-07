@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Bell, Download, Info, KeyRound, Send, Sparkles, User } from 'lucide-react'
+import { Bell, Download, Info, KeyRound, Send, Smartphone, Sparkles, User } from 'lucide-react'
 import { PageHead, SectionHead } from '@/components/ui/display'
 import { formatDateTime } from '@/lib/format'
 import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import { botUsername, telegramConfigured } from '@/lib/telegram'
 import { AiCard } from './AiCard'
+import { InstallApp } from '@/components/pwa/InstallApp'
 import { SettingsNavScroll } from './SettingsNavScroll'
 import { PasswordForm, ProfileForm } from './SettingsForms'
 import { NotificationForm, TelegramLink } from './TelegramCard'
@@ -72,6 +73,10 @@ export default async function Page({ searchParams }: PageProps<'/pengaturan'>) {
                   <div className="card-body">
                     <a href="/api/ekspor" className="btn btn-secondary" download><Download size={16} />Unduh data saya</a>
                   </div>
+                </section>
+                <section className="card" aria-labelledby="app-title">
+                  <SectionHead id="app-title" icon={<Smartphone size={18} />} title="Aplikasi" desc="Pasang di layar utama HP atau komputer" />
+                  <div className="card-body"><InstallApp /></div>
                 </section>
               </div>
             </>

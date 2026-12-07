@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
         source: "/fonts/:path*",
         headers: [{ key: "cache-control", value: "public, max-age=31536000, immutable" }],
       },
+      {
+        // Service worker selalu dicek ulang agar pembaruan cepat sampai ke aplikasi terpasang.
+        source: "/sw.js",
+        headers: [
+          { key: "content-type", value: "application/javascript; charset=utf-8" },
+          { key: "cache-control", value: "no-cache, no-store, must-revalidate" },
+          { key: "content-security-policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
     ];
   },
 };

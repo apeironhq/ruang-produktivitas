@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import { ToastProvider } from '@/components/ui/Toast'
+import { RegisterSW } from '@/components/pwa/RegisterSW'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: { default: 'Ruang Produktivitas', template: '%s — Ruang Produktivitas' },
   description: 'Satu ruang untuk mencatat kegiatan, merencanakan tujuan, belajar, dan memantau pencapaian.',
   robots: { index: false, follow: false },
-  appleWebApp: { capable: true, title: 'Ruang Produktivitas', statusBarStyle: 'default' },
+  applicationName: 'Ruang Produktivitas',
+  appleWebApp: { capable: true, title: 'Ruang', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
 }
 
 export const viewport: Viewport = {
@@ -25,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
+        <RegisterSW />
       </body>
     </html>
   )
