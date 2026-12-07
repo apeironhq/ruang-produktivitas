@@ -147,7 +147,7 @@ function UserMenu({ user, initial }: { user: ShellUser; initial: string }) {
 }
 
 // Punuk landai: tepi atas bar (y=36) naik halus melingkari lingkaran 54px (pusat 45,32) berjarak 7px.
-const HUMP = 'M0 36 L1 36 C6 36 10.65 30.92 11.53 26 A34 34 0 0 1 78.47 26 C79.35 30.92 84 36 89 36 L90 36'
+const HUMP = 'M0 36 C3.5 36 5.7 32.57 6.24 28 A34 34 0 0 1 73.76 28 C74.3 32.57 76.5 36 80 36'
 
 /** Menu bawah ponsel (< 768px): kapsul mengambang + punuk yang bergeser ke menu aktif, dan lembar "Lainnya". */
 function MobileBottomNav({ pathname }: { pathname: string }) {
@@ -201,7 +201,7 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
         style={{ '--i': Math.max(active, 0), '--n': slots } as React.CSSProperties}>
         {BubbleIcon && (
           <span className="bnav-bubble" aria-hidden="true">
-            <svg className="bnav-hump" width="90" height="40" viewBox="0 0 90 40"><path d={`${HUMP} L90 40 L0 40 Z`} className="hump-fill" /></svg>
+            <svg className="bnav-hump" width="80" height="40" viewBox="0 0 80 40"><path d={`${HUMP} L80 40 L0 40 Z`} className="hump-fill" /></svg>
             <span className="bnav-circle"><BubbleIcon key={bubbleKey} size={23} strokeWidth={2} /></span>
           </span>
         )}
