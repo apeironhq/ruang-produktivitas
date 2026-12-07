@@ -22,9 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id">
       <head>
-        {/* Font Ubuntu disajikan dari server sendiri — 2 bobot utama di-preload (sama dengan MDUNDIG). */}
-        <link rel="preload" href="/fonts/ubuntu-400.woff" as="font" type="font/woff" crossOrigin="" />
-        <link rel="preload" href="/fonts/ubuntu-500.woff" as="font" type="font/woff" crossOrigin="" />
+        {/* Plus Jakarta Sans (variabel) disajikan dari server sendiri; subset latin di-preload. */}
+        <link rel="preload" href="/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
