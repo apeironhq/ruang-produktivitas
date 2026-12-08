@@ -141,13 +141,17 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
     const onResize = () => { measure(); onScroll() }
     measure(); update()
-    // Konten halaman bisa selesai dimuat (streaming) setelah efek ini: ukur ulang sekali lagi.
-    const late = window.setTimeout(onResize, 600)
+    // Konten halaman bisa berganti tanpa ganti path (mis. ?bagian= di Pengaturan) atau selesai dimuat (streaming)
+    // setelah efek ini: ukur ulang setiap kali isi halaman berubah, dibatasi sekali per frame.
+    let mraf = 0
+    const content = document.querySelector('.shell-content')
+    const mo = new MutationObserver(() => { if (!mraf) mraf = requestAnimationFrame(() => { mraf = 0; onResize() }) })
+    if (content) mo.observe(content, { childList: true, subtree: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
     return () => {
       window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize)
-      window.clearTimeout(late); if (raf) cancelAnimationFrame(raf)
+      mo.disconnect(); if (raf) cancelAnimationFrame(raf); if (mraf) cancelAnimationFrame(mraf)
     }
   }, [pathname])
   return (

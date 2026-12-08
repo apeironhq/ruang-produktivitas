@@ -1591,7 +1591,7 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 @media (max-width: 767.98px) {
   .hide-mobile { display: none !important; }
   .page-actions > .btn-primary {
-    position: fixed; right: 1.25rem; bottom: calc(132px + env(safe-area-inset-bottom)); z-index: calc(var(--z-sidebar) - 21);
+    position: fixed; right: 1.25rem; bottom: calc(144px + env(safe-area-inset-bottom)); z-index: calc(var(--z-sidebar) - 21);
     width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; border-radius: 999px; font-size: 0;
     box-shadow: 0 8px 22px rgba(16, 24, 40, 0.18);
   }
@@ -1695,7 +1695,7 @@ a.month-nav-label { min-width: 0; }
 .speed-dial-toggle, .speed-dial-backdrop { display: none; }
 @media (max-width: 767.98px) {
   .speed-dial {
-    position: fixed; right: 1.25rem; bottom: calc(132px + env(safe-area-inset-bottom)); z-index: calc(var(--z-sidebar) - 21);
+    position: fixed; right: 1.25rem; bottom: calc(144px + env(safe-area-inset-bottom)); z-index: calc(var(--z-sidebar) - 21);
     display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem;
   }
   .speed-dial.is-open { z-index: calc(var(--z-sidebar) + 1); }
@@ -2285,7 +2285,7 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   /* Aksi utama: FAB lebar di kanan bawah, di atas menu bawah. */
   /* FAB ikon saja (label tetap jadi nama aksesibel); diketuk → formnya muncul. */
   .page:has(> .back-link:first-child) .detail-actions > .btn-primary {
-    position: fixed; right: 1.25rem; bottom: calc(132px + env(safe-area-inset-bottom));
+    position: fixed; right: 1.25rem; bottom: calc(144px + env(safe-area-inset-bottom));
     flex: none; width: 56px; height: 56px; padding: 0; gap: 0; border-radius: 18px; justify-content: center;
     font-size: 0; box-shadow: 0 10px 24px -8px rgba(18, 121, 154, 0.55);
   }
