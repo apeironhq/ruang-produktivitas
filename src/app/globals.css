@@ -1954,6 +1954,8 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .grid-cards > .card.has-ring h3 { font-size: 1.0625rem; }
   .grid-cards > .card.has-ring .badge { align-self: flex-start; }
   .grid-cards > .card.has-ring > :first-child { flex-direction: column; gap: 0.4rem; }
+  /* Kolom judul ikut lebar kartu agar teks panjang terpotong (…), bukan melebar keluar kartu. */
+  .grid-cards > .card.has-ring > :first-child > .min-w-0 { align-self: stretch; }
   .grid-cards { gap: 0.7rem; }
 
   /* Baris daftar (tugas, catatan, kebiasaan, transaksi): tiap baris kartu kaca sendiri dengan jarak. */
