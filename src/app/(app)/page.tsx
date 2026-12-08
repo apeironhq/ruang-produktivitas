@@ -17,6 +17,7 @@ import { BadgeStrip } from './BadgeStrip'
 import { NewGoalButton } from './target/GoalForm'
 import { goalNumbers } from './target/GoalCard'
 import { TaskCheck } from './tugas/TaskForm'
+import { LiveClock } from '@/components/ui/LiveClock'
 
 export const metadata: Metadata = { title: 'Beranda' }
 
@@ -141,6 +142,10 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
   const weekDays = dayRange(addDays(today, -dow), addDays(today, 6 - dow))
   const DOW = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date()))
+  // Banner: judul menyesuaikan keadaan; baris bawah selalu angka ringkas (selesai · tersisa · besok).
+  const tmr = tomorrowCount ?? 0
+  const heroTitle = openToday ? `${openToday} agenda tersisa` : doneToday ? 'Semua agenda beres' : 'Hari ini bebas agenda'
+  const heroSub = `${overdueCount ? `${overdueCount} terlambat · ` : ''}${doneToday} selesai · ${openToday} tersisa · besok ${tmr}`
   const greet = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam'
 
   return (
@@ -157,15 +162,17 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
         </div>
       </div>
 
-      <Link href="/tugas?tab=hari-ini" className="home-hero mobile-only" aria-label={`Hari ini: ${openToday} agenda tersisa, ${doneToday} selesai`}>
+      <Link href="/tugas?tab=hari-ini" className="home-hero mobile-only" aria-label={`Hari ini: ${heroTitle}. ${heroSub}`}>
         <span className="min-w-0">
-          <span className="home-hero-label">Hari ini</span>
-          <span className="home-hero-value">{openToday ? `${openToday} agenda` : 'Semua beres'}</span>
-          <span className="home-hero-sub">
-            {overdueCount ? `${overdueCount} terlambat · ` : ''}{doneToday} selesai · besok {tomorrowCount ?? 0}
-          </span>
+          <span className="home-hero-label">{formatDay(today, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          <LiveClock tz={tz} className="home-hero-clock" />
+          <span className="home-hero-value">{heroTitle}</span>
+          <span className="home-hero-sub">{heroSub}</span>
         </span>
-        <ProgressRing percent={todayPct} size={68} stroke={6} color="#fff" track="rgba(255, 255, 255, 0.25)" label={`${Math.round(todayPct)}% agenda hari ini selesai`} />
+        {/* Sisi kanan: piringan kaca berisi progres agenda hari ini (selesai ÷ semua). */}
+        <span className="home-hero-orb">
+          <ProgressRing percent={todayPct} size={66} stroke={6} color="#fff" track="rgba(255, 255, 255, 0.22)" label={`${Math.round(todayPct)}% agenda hari ini selesai`} />
+        </span>
       </Link>
 
       <nav className="week-strip mobile-only" aria-label="Minggu ini">
