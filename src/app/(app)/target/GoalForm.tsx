@@ -7,6 +7,7 @@ import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { METRIC, PROGRESS_SOURCE } from '@/lib/labels'
 import { groupedDefault, onThousandsInput } from '@/components/ui/thousands'
 import { addContribution, addMilestone, saveGoal } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 export interface GoalFormValues {
   id?: string
@@ -123,20 +124,22 @@ export function GoalFormModal({ open, onClose, initial }: { open: boolean; onClo
 
 export function NewGoalButton({ today, label = 'Buat target', className = 'btn btn-primary' }: { today: string; label?: string; className?: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}><Plus size={16} />{label}</button>
-      {open && <GoalFormModal open={open} onClose={() => setOpen(false)} initial={blankGoal(today)} />}
+      {openShown && <GoalFormModal open={open} onClose={() => setOpen(false)} initial={blankGoal(today)} />}
     </>
   )
 }
 
 export function EditGoalButton({ initial }: { initial: GoalFormValues }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}><Pencil size={16} />Ubah</button>
-      {open && <GoalFormModal open={open} onClose={() => setOpen(false)} initial={initial} />}
+      {openShown && <GoalFormModal open={open} onClose={() => setOpen(false)} initial={initial} />}
     </>
   )
 }

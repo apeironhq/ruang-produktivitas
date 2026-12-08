@@ -8,6 +8,7 @@ import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { EVENT_STATUS, PRIORITY, RECURRENCE, REMIND_OPTIONS, TASK_STATUS, TASK_STATUS_ORDER } from '@/lib/labels'
 import type { LinkOptions } from '@/lib/queries'
 import { saveTask, setTaskStatus } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 export interface TaskFormValues {
   id?: string
@@ -194,21 +195,23 @@ export function NewTaskButton({ options, preset, label = 'Tambah tugas', classNa
   options: LinkOptions; preset?: Partial<TaskFormValues>; label?: string; className?: string; autoOpen?: boolean
 }) {
   const [open, setOpen] = useState(autoOpen)
+  const openShown = useLinger(open)
   const [key, setKey] = useState(0)
   return (
     <>
       <button type="button" className={className} onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
-      {open && <TaskFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyTask(preset?.kind ?? 'tugas', preset)} options={options} />}
+      {openShown && <TaskFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyTask(preset?.kind ?? 'tugas', preset)} options={options} />}
     </>
   )
 }
 
 export function EditTaskButton({ initial, options }: { initial: TaskFormValues; options: LinkOptions }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}><Pencil size={16} />Ubah</button>
-      {open && <TaskFormModal open={open} onClose={() => setOpen(false)} initial={initial} options={options} />}
+      {openShown && <TaskFormModal open={open} onClose={() => setOpen(false)} initial={initial} options={options} />}
     </>
   )
 }

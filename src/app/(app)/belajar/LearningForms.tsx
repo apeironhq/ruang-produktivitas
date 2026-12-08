@@ -9,6 +9,7 @@ import { Field, FormModal, errClass } from '@/components/ui/forms'
 import { SOURCE_TYPE } from '@/lib/labels'
 import type { Module, Option, Session, Source } from '@/lib/types'
 import { addModules, deleteModule, logSession, moveModule, saveSource, saveSubject, setModuleApplicable, setModuleDone } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 // ---------- Bidang ----------
 export interface SubjectValues { id?: string; title: string; description: string; goal_id: string | null; status: string }
@@ -56,20 +57,22 @@ export function SubjectFormModal({ open, onClose, initial, goals }: { open: bool
 
 export function NewSubjectButton({ goals, className = 'btn btn-primary', label = 'Bidang baru' }: { goals: Option[]; className?: string; label?: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}><Plus size={16} />{label}</button>
-      {open && <SubjectFormModal open={open} onClose={() => setOpen(false)} initial={{ title: '', description: '', goal_id: null, status: 'aktif' }} goals={goals} />}
+      {openShown && <SubjectFormModal open={open} onClose={() => setOpen(false)} initial={{ title: '', description: '', goal_id: null, status: 'aktif' }} goals={goals} />}
     </>
   )
 }
 
 export function EditSubjectButton({ initial, goals }: { initial: SubjectValues; goals: Option[] }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}><Pencil size={16} />Ubah</button>
-      {open && <SubjectFormModal open={open} onClose={() => setOpen(false)} initial={initial} goals={goals} />}
+      {openShown && <SubjectFormModal open={open} onClose={() => setOpen(false)} initial={initial} goals={goals} />}
     </>
   )
 }
@@ -81,13 +84,14 @@ export function SessionButton({ subjects, defaultSubjectId, today, className = '
   subjects: SubjectBundle[]; defaultSubjectId?: string; today: string; className?: string; label?: string
 }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   const [key, setKey] = useState(0)
   const disabled = subjects.length === 0
   return (
     <>
       <button type="button" className={className} disabled={disabled} title={disabled ? 'Buat bidang belajar terlebih dahulu' : undefined}
         onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Clock size={16} />{label}</button>
-      {open && <SessionFormModal key={key} open={open} onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={defaultSubjectId} today={today} />}
+      {openShown && <SessionFormModal key={key} open={open} onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={defaultSubjectId} today={today} />}
     </>
   )
 }
@@ -95,10 +99,11 @@ export function SessionButton({ subjects, defaultSubjectId, today, className = '
 /** Tombol ikon ubah sesi di Riwayat sesi. */
 export function EditSessionButton({ session, subjects, today }: { session: Session; subjects: SubjectBundle[]; today: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Ubah sesi" onClick={() => setOpen(true)}><Pencil size={15} /></button>
-      {open && <SessionFormModal open onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={session.subject_id} today={today} initial={session} />}
+      {openShown && <SessionFormModal open={open} onClose={() => setOpen(false)} subjects={subjects} defaultSubjectId={session.subject_id} today={today} initial={session} />}
     </>
   )
 }

@@ -11,6 +11,7 @@ import { ACCOUNT_KIND } from '@/lib/labels'
 import { onThousandsInput } from '@/components/ui/thousands'
 import type { AccountWithBalance, Category } from '@/lib/types'
 import { saveAccount, saveAllocation, saveBudget, saveCategory, saveTransaction } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 const idNum = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 const rp = (n: number) => `${n < 0 ? '-' : ''}Rp${idNum.format(Math.abs(n))}`
@@ -113,13 +114,14 @@ export function TransactionButton({ accounts, categories, today, kind, label = '
   accounts: AccountWithBalance[]; categories: Category[]; today: string; kind?: TxValues['kind']; label?: string; className?: string
 }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   const [key, setKey] = useState(0)
   const none = accounts.length === 0
   return (
     <>
       <button type="button" className={className} disabled={none} title={none ? 'Tambahkan rekening terlebih dahulu' : undefined}
         onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
-      {open && <TransactionFormModal key={key} open onClose={() => setOpen(false)} initial={emptyTx(today, accounts, kind)} accounts={accounts} categories={categories} />}
+      {openShown && <TransactionFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyTx(today, accounts, kind)} accounts={accounts} categories={categories} />}
     </>
   )
 }
@@ -130,6 +132,7 @@ export function TxRowActions({ label, initial, accounts, categories, onDelete, d
   onDelete: () => Promise<ActionState>; deleteTitle: string; deleteMessage: string
 }) {
   const [edit, setEdit] = useState(false)
+  const editShown = useLinger(edit)
   const [del, setDel] = useState(false)
   return (
     <>
@@ -137,7 +140,7 @@ export function TxRowActions({ label, initial, accounts, categories, onDelete, d
         { key: 'ubah', label: 'Ubah', icon: <Pencil size={16} />, onSelect: () => setEdit(true) },
         { key: 'hapus', label: 'Hapus', icon: <Trash2 size={16} />, danger: true, onSelect: () => setDel(true) },
       ]} />
-      {edit && <TransactionFormModal open onClose={() => setEdit(false)} initial={initial} accounts={accounts} categories={categories} />}
+      {editShown && <TransactionFormModal open={edit} onClose={() => setEdit(false)} initial={initial} accounts={accounts} categories={categories} />}
       <ConfirmDialog open={del} onClose={() => setDel(false)} action={onDelete} title={deleteTitle} message={deleteMessage} />
     </>
   )
@@ -145,10 +148,11 @@ export function TxRowActions({ label, initial, accounts, categories, onDelete, d
 
 export function EditTransactionButton({ initial, accounts, categories }: { initial: TxValues; accounts: AccountWithBalance[]; categories: Category[] }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Ubah transaksi" onClick={() => setOpen(true)}><Pencil size={15} /></button>
-      {open && <TransactionFormModal open onClose={() => setOpen(false)} initial={initial} accounts={accounts} categories={categories} />}
+      {openShown && <TransactionFormModal open={open} onClose={() => setOpen(false)} initial={initial} accounts={accounts} categories={categories} />}
     </>
   )
 }
@@ -185,12 +189,13 @@ export function AccountFormModal({ open, onClose, initial }: { open: boolean; on
 
 export function AccountButton({ initial, label = 'Rekening baru', className = 'btn btn-primary' }: { initial?: AccountValues; label?: string; className?: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       {initial
         ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}><Pencil size={15} /><span className="btn-text">Ubah</span></button>
         : <button type="button" className={className} onClick={() => setOpen(true)}><Plus size={16} />{label}</button>}
-      {open && <AccountFormModal open onClose={() => setOpen(false)} initial={initial ?? { name: '', kind: 'bank', opening_balance: 0 }} />}
+      {openShown && <AccountFormModal open={open} onClose={() => setOpen(false)} initial={initial ?? { name: '', kind: 'bank', opening_balance: 0 }} />}
     </>
   )
 }
@@ -202,14 +207,15 @@ export function BudgetButton({ categories, month, monthLabel, preset, label = 'A
   categories: Category[]; month: string; monthLabel: string; preset?: { category_id: string; limit_amount: number }; label?: string; className?: string
 }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   const cats = categories.filter((c) => c.type === 'pengeluaran')
   return (
     <>
       {preset
         ? <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label="Ubah anggaran" onClick={() => setOpen(true)}><Pencil size={15} /></button>
         : <button type="button" className={className} onClick={() => setOpen(true)}><Plus size={16} />{label}</button>}
-      {open && (
-        <FormModal open onClose={() => setOpen(false)} action={saveBudget} icon={<Rabbit size={18} />} size="sm"
+      {openShown && (
+        <FormModal open={open} onClose={() => setOpen(false)} action={saveBudget} icon={<Rabbit size={18} />} size="sm"
           title={preset ? 'Ubah anggaran' : 'Atur anggaran'} subtitle={`Batas pengeluaran per kategori untuk ${monthLabel}.`} submitLabel="Simpan">
           {(errors) => (
             <div className="form-stack">
@@ -236,13 +242,14 @@ export function BudgetButton({ categories, month, monthLabel, preset, label = 'A
 /** Tanpa `category` → tambah kategori; dengan `category` → tombol ikon untuk mengganti nama. */
 export function CategoryButton({ category, label = 'Kategori', className = 'btn btn-secondary btn-sm' }: { category?: Category; label?: string; className?: string } = {}) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       {category
         ? <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Ganti nama kategori ${category.name}`} onClick={() => setOpen(true)}><Pencil size={15} /></button>
         : <button type="button" className={className} onClick={() => setOpen(true)}><Plus size={15} />{label}</button>}
-      {open && (
-        <FormModal open onClose={() => setOpen(false)} action={saveCategory} icon={<Tags size={18} />} size="sm"
+      {openShown && (
+        <FormModal open={open} onClose={() => setOpen(false)} action={saveCategory} icon={<Tags size={18} />} size="sm"
           title={category ? 'Ganti nama kategori' : 'Kategori baru'} submitLabel={category ? 'Simpan' : 'Tambah'}>
           {(errors) => (
             <div className="form-stack">
@@ -265,14 +272,15 @@ export function CategoryButton({ category, label = 'Kategori', className = 'btn 
 // =====================================================================
 export function AllocationButton({ goalId, accounts, today, held }: { goalId: string; accounts: AccountWithBalance[]; today: string; held: Record<string, number> }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   const none = accounts.length === 0
   return (
     <>
       <button type="button" className="btn btn-primary" disabled={none} title={none ? 'Tambahkan rekening di menu Keuangan terlebih dahulu' : undefined} onClick={() => setOpen(true)}>
         <Plus size={16} />Alokasikan dana
       </button>
-      {open && (
-        <FormModal open onClose={() => setOpen(false)} action={saveAllocation} icon={<Rabbit size={18} />}
+      {openShown && (
+        <FormModal open={open} onClose={() => setOpen(false)} action={saveAllocation} icon={<Rabbit size={18} />}
           title="Alokasi tabungan" subtitle="Dana tetap di rekening, hanya ditandai untuk target ini — bukan pemasukan baru." submitLabel="Simpan">
           {(errors) => (
             <div className="form-stack">

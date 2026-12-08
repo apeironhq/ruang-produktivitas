@@ -7,6 +7,7 @@ import { ActionMenu } from '@/components/ui/RowActions'
 import type { ActionState } from '@/lib/action'
 import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { saveHabit, setCheckin } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 export interface HabitValues { id?: string; name: string; description: string; frequency: 'harian' | 'mingguan'; times_per_week: number }
 export const emptyHabit = (): HabitValues => ({ name: '', description: '', frequency: 'harian', times_per_week: 3 })
@@ -46,11 +47,12 @@ export function HabitFormModal({ open, onClose, initial }: { open: boolean; onCl
 
 export function NewHabitButton({ label = 'Kebiasaan baru', className = 'btn btn-primary' }: { label?: string; className?: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   const [key, setKey] = useState(0)
   return (
     <>
       <button type="button" className={className} onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
-      {open && <HabitFormModal key={key} open onClose={() => setOpen(false)} initial={emptyHabit()} />}
+      {openShown && <HabitFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyHabit()} />}
     </>
   )
 }
@@ -60,6 +62,7 @@ export function HabitRowActions({ initial, archived, onArchive, onDelete, delete
   initial: HabitValues; archived: boolean; onArchive: () => Promise<ActionState>; onDelete: () => Promise<ActionState>; deleteMessage: string
 }) {
   const [edit, setEdit] = useState(false)
+  const editShown = useLinger(edit)
   const [del, setDel] = useState(false)
   const { run } = useRunAction()
   return (
@@ -71,7 +74,7 @@ export function HabitRowActions({ initial, archived, onArchive, onDelete, delete
           : { key: 'arsip', label: 'Arsipkan', icon: <Archive size={16} />, warn: true, onSelect: () => run(onArchive) },
         { key: 'hapus', label: 'Hapus', icon: <Trash2 size={16} />, danger: true, onSelect: () => setDel(true) },
       ]} />
-      {edit && <HabitFormModal open onClose={() => setEdit(false)} initial={initial} />}
+      {editShown && <HabitFormModal open={edit} onClose={() => setEdit(false)} initial={initial} />}
       <ConfirmDialog open={del} onClose={() => setDel(false)} action={onDelete} title="Hapus kebiasaan?" message={deleteMessage} />
     </>
   )
@@ -79,10 +82,11 @@ export function HabitRowActions({ initial, archived, onArchive, onDelete, delete
 
 export function EditHabitButton({ initial }: { initial: HabitValues }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Ubah ${initial.name}`} onClick={() => setOpen(true)}><Pencil size={15} /></button>
-      {open && <HabitFormModal open onClose={() => setOpen(false)} initial={initial} />}
+      {openShown && <HabitFormModal open={open} onClose={() => setOpen(false)} initial={initial} />}
     </>
   )
 }

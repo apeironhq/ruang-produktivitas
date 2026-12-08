@@ -9,6 +9,7 @@ import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { PROJECT_STATUS } from '@/lib/labels'
 import type { Option, ProjectMilestone } from '@/lib/types'
 import { addProjectMilestones, deleteProjectMilestone, saveProject, setProjectMilestoneDone } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 export interface ProjectValues {
   id?: string
@@ -66,32 +67,35 @@ export function ProjectFormModal({ open, onClose, initial, goals }: { open: bool
 
 export function NewProjectButton({ today, goals, label = 'Proyek baru', className = 'btn btn-primary' }: { today: string; goals: Option[]; label?: string; className?: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   const [key, setKey] = useState(0)
   return (
     <>
       <button type="button" className={className} onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
-      {open && <ProjectFormModal key={key} open onClose={() => setOpen(false)} initial={emptyProject(today)} goals={goals} />}
+      {openShown && <ProjectFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyProject(today)} goals={goals} />}
     </>
   )
 }
 
 export function EditProjectButton({ initial, goals }: { initial: ProjectValues; goals: Option[] }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}><Pencil size={16} />Ubah</button>
-      {open && <ProjectFormModal open onClose={() => setOpen(false)} initial={initial} goals={goals} />}
+      {openShown && <ProjectFormModal open={open} onClose={() => setOpen(false)} initial={initial} goals={goals} />}
     </>
   )
 }
 
 export function AddProjectMilestonesButton({ projectId }: { projectId: string }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}><Plus size={15} />Tahapan</button>
-      {open && (
-        <FormModal open onClose={() => setOpen(false)} action={addProjectMilestones} icon={<Milestone size={18} />} title="Tambah tahapan" submitLabel="Tambah">
+      {openShown && (
+        <FormModal open={open} onClose={() => setOpen(false)} action={addProjectMilestones} icon={<Milestone size={18} />} title="Tambah tahapan" submitLabel="Tambah">
           {(errors) => (
             <div className="form-stack">
               <input type="hidden" name="project_id" value={projectId} />

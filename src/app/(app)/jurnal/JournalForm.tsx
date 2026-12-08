@@ -7,6 +7,7 @@ import { Field, FormModal, errClass } from '@/components/ui/forms'
 import { JOURNAL_KIND, MOOD } from '@/lib/labels'
 import type { JournalEntry, Option } from '@/lib/types'
 import { saveEntry } from './actions'
+import { useLinger } from '@/components/ui/Modal'
 
 export interface JournalValues {
   id?: string
@@ -120,21 +121,23 @@ export function NewJournalButton({ today, goals, subjects, projects, preset, lab
   today: string; goals: Option[]; subjects: Option[]; projects?: Option[]; preset?: Partial<JournalValues>; label?: string; className?: string; autoOpen?: boolean
 }) {
   const [open, setOpen] = useState(autoOpen)
+  const openShown = useLinger(open)
   const [key, setKey] = useState(0)
   return (
     <>
       <button type="button" className={className} onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
-      {open && <JournalFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyJournal(today, preset)} goals={goals} subjects={subjects} projects={projects} />}
+      {openShown && <JournalFormModal key={key} open={open} onClose={() => setOpen(false)} initial={emptyJournal(today, preset)} goals={goals} subjects={subjects} projects={projects} />}
     </>
   )
 }
 
 export function EditJournalButton({ initial, goals, subjects, projects }: { initial: JournalValues; goals: Option[]; subjects: Option[]; projects?: Option[] }) {
   const [open, setOpen] = useState(false)
+  const openShown = useLinger(open)
   return (
     <>
       <button type="button" className="btn btn-secondary" onClick={() => setOpen(true)}><Pencil size={16} />Ubah</button>
-      {open && <JournalFormModal open={open} onClose={() => setOpen(false)} initial={initial} goals={goals} subjects={subjects} projects={projects} />}
+      {openShown && <JournalFormModal open={open} onClose={() => setOpen(false)} initial={initial} goals={goals} subjects={subjects} projects={projects} />}
     </>
   )
 }

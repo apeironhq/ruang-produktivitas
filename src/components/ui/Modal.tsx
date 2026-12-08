@@ -6,8 +6,7 @@ import { createPortal } from 'react-dom'
 
 const noopSubscribe = () => () => {}
 
-// Ponsel: titik ketukan terakhir — form "meluncur keluar" dari tombol yang diketuk (ala membuka aplikasi di macOS)
-// dan kembali mengecil ke sana saat ditutup.
+// Ponsel: titik ketukan terakhir — form tumbuh dari tombol yang diketuk dan menciut kembali ke sana saat ditutup.
 let lastTap: { x: number; y: number; t: number } | null = null
 if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', (e) => { lastTap = { x: e.clientX, y: e.clientY, t: Date.now() } }, { capture: true, passive: true })
@@ -15,6 +14,25 @@ if (typeof window !== 'undefined') {
 const animated = () => typeof window !== 'undefined'
   && window.matchMedia('(max-width: 767.98px)').matches
   && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Lama animasi tutup (ms) — dipakai pemanggil yang melepas form setelah ditutup. */
+export const modalExitMs = () => (animated() ? 340 : 0)
+
+/**
+ * Untuk pola `{open && <FormModal open={open} />}`: form tetap terpasang sebentar setelah ditutup
+ * agar animasi tutupnya sempat main (ponsel), lalu dilepas.
+ */
+export function useLinger(open: boolean) {
+  const [alive, setAlive] = useState(open)
+  const [prev, setPrev] = useState(open)
+  if (open !== prev) { setPrev(open); if (open) setAlive(true) }
+  useEffect(() => {
+    if (open || !alive) return
+    const t = setTimeout(() => setAlive(false), modalExitMs())
+    return () => clearTimeout(t)
+  }, [open, alive])
+  return open || alive
+}
 
 type Snap = Pick<ModalProps, 'title' | 'subtitle' | 'children' | 'footer' | 'as'>
 
@@ -59,16 +77,14 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
   }
   const v: Snap = !open && closing && kept ? kept : { title, subtitle, children, footer, as }
 
-  // Saat dibuka: hitung jarak dari titik ketukan ke tengah lembar, lalu mainkan animasi peluncuran.
+  // Saat dibuka: lembar tumbuh dari titik ketukan (ringan: hanya scale + opacity).
   useLayoutEffect(() => {
     const d = dialog.current
     if (!open || !d || !animated()) return
     const r = d.getBoundingClientRect()
     const tap = lastTap && Date.now() - lastTap.t < 1200 ? lastTap : null
-    const ox = tap ? tap.x - (r.left + r.width / 2) : 0
-    const oy = tap ? tap.y - (r.top + r.height / 2) : r.height * 0.4
-    d.style.setProperty('--ox', `${Math.round(ox)}px`)
-    d.style.setProperty('--oy', `${Math.round(oy)}px`)
+    // Titik asal pertumbuhan = titik ketukan (relatif ke lembar); tanpa ketukan: dari tengah bawah.
+    d.style.transformOrigin = tap ? `${Math.round(tap.x - r.left)}px ${Math.round(tap.y - r.top)}px` : '50% 100%'
     d.classList.remove('modal-leave')
     d.classList.add('modal-launch')
   }, [open, mounted])
@@ -76,7 +92,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
   // Cadangan bila animationend tidak datang (mis. tab di latar belakang).
   useEffect(() => {
     if (!closing) return
-    const t = setTimeout(() => { setShown(false); setClosing(false); setKept(null) }, 700)
+    const t = setTimeout(() => { setShown(false); setClosing(false); setKept(null) }, 600)
     return () => clearTimeout(t)
   }, [closing])
 
@@ -87,7 +103,11 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closableRef.current) closeRef.current() }
     document.addEventListener('keydown', onKey)
     requestAnimationFrame(() => {
-      dialog.current?.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea, button:not(.modal-close)')?.focus()
+      const d = dialog.current
+      if (!d) return
+      // Ponsel: jangan langsung fokus ke isian (keyboard baru muncul saat kolom diketuk); fokus ke dialog saja.
+      if (window.matchMedia('(max-width: 767.98px)').matches) d.focus({ preventScroll: true })
+      else d.querySelector<HTMLElement>('input:not([type=hidden]), select, textarea, button:not(.modal-close)')?.focus()
     })
     return () => {
       document.removeEventListener('keydown', onKey)
@@ -105,7 +125,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
   )
   return createPortal(
     <div className={`modal-root${closing ? ' is-closing' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget && closable && !closing) onClose() }}>
-      <div ref={dialog} className={`modal modal-${size}${closing ? ' modal-leave' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId}
+      <div ref={dialog} className={`modal modal-${size}${closing ? ' modal-leave' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
         onAnimationEnd={(e) => {
           if (e.target !== e.currentTarget) return
           e.currentTarget.classList.remove('modal-launch')

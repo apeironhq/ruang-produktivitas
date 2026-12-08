@@ -12,6 +12,7 @@ import { GoalFormModal, blankGoal } from '@/app/(app)/target/GoalForm'
 import { TaskFormModal, emptyTask, type TaskFormValues } from '@/app/(app)/tugas/TaskForm'
 import { useToast } from '@/components/ui/Toast'
 import { isStaleVersion, reloadForNewVersion, STALE_RELOAD_MSG } from '@/lib/version-skew'
+import { modalExitMs } from '@/components/ui/Modal'
 
 export type QuickKind = 'tugas' | 'kegiatan' | 'catatan' | 'target' | 'sesi' | 'bidang' | 'transaksi' | 'rekening' | 'proyek' | 'kebiasaan'
 /** Tautan yang sudah terisi saat popup dibuka dari halaman tertentu (mis. detail target). */
@@ -28,6 +29,8 @@ export const useQuickAdd = () => useContext(QuickContext)
 export function QuickAddProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState<{ kind: QuickKind; preset: Preset; key: number; data: QuickData; editing?: EditTarget } | null>(null)
   const [pending, setPending] = useState<QuickKind | null>(null)
+  // Kunci popup yang sedang menutup: tetap terpasang sebentar agar animasi tutup main, lalu dilepas.
+  const [shutKey, setShutKey] = useState<number | null>(null)
   const [, start] = useTransition()
   const toast = useToast()
   // Data pilihan dimuat di latar (saat menu dibuka / tombol disorot) agar popup langsung terbuka.
@@ -87,29 +90,34 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
 
   const api = useMemo(() => ({ open, edit, prefetch, pending }), [open, edit, prefetch, pending])
   // Setelah popup ditutup (mungkin ada data baru), pilihan dimuat ulang pada pembukaan berikutnya.
-  const close = () => { setActive(null); cache.current = null }
+  const close = () => {
+    const k = active?.key ?? null
+    setShutKey(k); cache.current = null
+    setTimeout(() => setActive((cur) => (cur?.key === k ? null : cur)), modalExitMs())
+  }
   const a = active
+  const on = !!a && a.key !== shutKey
   return (
     <QuickContext.Provider value={api}>
       {children}
       {a && (a.kind === 'tugas' || a.kind === 'kegiatan') && (
-        <TaskFormModal key={a.key} open onClose={close} options={a.data.options} initial={a.editing?.kind === 'tugas' ? a.editing.values : emptyTask(a.kind, a.preset)} />
+        <TaskFormModal key={a.key} open={on} onClose={close} options={a.data.options} initial={a.editing?.kind === 'tugas' ? a.editing.values : emptyTask(a.kind, a.preset)} />
       )}
       {a?.kind === 'catatan' && (
-        <JournalFormModal key={a.key} open onClose={close} goals={a.data.options.goals} subjects={a.data.options.subjects} projects={a.data.options.projects} initial={a.editing?.kind === 'catatan' ? a.editing.values : emptyJournal(a.data.today, a.preset)} />
+        <JournalFormModal key={a.key} open={on} onClose={close} goals={a.data.options.goals} subjects={a.data.options.subjects} projects={a.data.options.projects} initial={a.editing?.kind === 'catatan' ? a.editing.values : emptyJournal(a.data.today, a.preset)} />
       )}
-      {a?.kind === 'target' && <GoalFormModal key={a.key} open onClose={close} initial={blankGoal(a.data.today)} />}
-      {a?.kind === 'proyek' && <ProjectFormModal key={a.key} open onClose={close} initial={emptyProject(a.data.today)} goals={a.data.options.goals} />}
+      {a?.kind === 'target' && <GoalFormModal key={a.key} open={on} onClose={close} initial={blankGoal(a.data.today)} />}
+      {a?.kind === 'proyek' && <ProjectFormModal key={a.key} open={on} onClose={close} initial={emptyProject(a.data.today)} goals={a.data.options.goals} />}
       {a?.kind === 'sesi' && (
-        <SessionFormModal key={a.key} open onClose={close} subjects={a.data.bundles} today={a.data.today} defaultSubjectId={a.preset.subject_id ?? undefined} />
+        <SessionFormModal key={a.key} open={on} onClose={close} subjects={a.data.bundles} today={a.data.today} defaultSubjectId={a.preset.subject_id ?? undefined} />
       )}
       {a?.kind === 'transaksi' && (
-        <TransactionFormModal key={a.key} open onClose={close} accounts={a.data.accounts} categories={a.data.categories} initial={emptyTx(a.data.today, a.data.accounts)} />
+        <TransactionFormModal key={a.key} open={on} onClose={close} accounts={a.data.accounts} categories={a.data.categories} initial={emptyTx(a.data.today, a.data.accounts)} />
       )}
-      {a?.kind === 'rekening' && <AccountFormModal key={a.key} open onClose={close} initial={{ name: '', kind: 'bank', opening_balance: 0 }} />}
-      {a?.kind === 'kebiasaan' && <HabitFormModal key={a.key} open onClose={close} initial={emptyHabit()} />}
+      {a?.kind === 'rekening' && <AccountFormModal key={a.key} open={on} onClose={close} initial={{ name: '', kind: 'bank', opening_balance: 0 }} />}
+      {a?.kind === 'kebiasaan' && <HabitFormModal key={a.key} open={on} onClose={close} initial={emptyHabit()} />}
       {a?.kind === 'bidang' && (
-        <SubjectFormModal key={a.key} open onClose={close} goals={a.data.options.goals} initial={{ title: '', description: '', goal_id: null, status: 'aktif' }} />
+        <SubjectFormModal key={a.key} open={on} onClose={close} goals={a.data.options.goals} initial={{ title: '', description: '', goal_id: null, status: 'aktif' }} />
       )}
     </QuickContext.Provider>
   )
