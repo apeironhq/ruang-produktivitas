@@ -1573,6 +1573,9 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
   .list-section { background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .list-section > .card-header { display: none; }
   .list-section > .card-filters { padding: 0 0 0.75rem; border-bottom: 0; }
+  /* Tanpa latar kartu → saringan kembali ke kaca putih bertepi putih seperti di halaman lain. */
+  .list-section > .card-filters .input:not(.has-error), .list-section > .card-filters .select:not(.has-error), .list-section > .card-filters .dtp-field:not(.has-error) { background-color: var(--card-glass); border-color: rgba(255, 255, 255, 0.95); }
+  .list-section > .card-filters .input:focus, .list-section > .card-filters .select:focus, .list-section > .card-filters .dtp-field:focus-within { background-color: #fff; border-color: var(--brand); }
   .list-section > .items, .list-section > .empty, .list-section > .tx-wrap { border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); background: var(--kilau), var(--card-glass); }
   .list-section > .card-body { padding: 0; }
   .list-section .grid-cards > .card { background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); }
@@ -1640,10 +1643,21 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 .seg > .on, .seg > .on:hover { background: var(--kilau), var(--card-glass); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95); }
 .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.9); border-color: #fff; }
 .input:disabled, .select:disabled, .textarea:disabled { background-color: rgba(255, 255, 255, 0.4); box-shadow: none; }
-/* Di permukaan putih pekat (formulir/modal) tepi putih tak terlihat → pakai tepi tipis gelap agar kolom tetap jelas. */
-.modal :is(.input, .select, .textarea, .dtp-field):not(.has-error) { background-color: rgba(255, 255, 255, 0.9); border-color: rgba(2, 48, 71, 0.13); box-shadow: none; }
-.modal :is(.input, .select, .textarea):hover:not(:disabled):not(:focus):not(.has-error), .modal .dtp-field:hover:not(:focus-within):not(.is-open):not(.has-error) { border-color: rgba(2, 48, 71, 0.22); }
-.modal :is(.input, .select, .textarea):focus:not(:disabled), .modal .dtp-field:is(.is-open, :focus-within) { border-color: var(--brand); }
+/* Di permukaan putih (kartu, login, modal) tepi putih saja tak terlihat → kolom jadi kaca putih yang sedikit lebih
+   terang dari kartu, bertepi garis tipis biru merek; saat aktif lebih terang dengan tepi merek lebih tegas, tanpa bayangan. */
+:is(.card, .modal) :is(.input, .select, .textarea, .dtp-field):not(.has-error) {
+  background-color: rgba(255, 255, 255, 0.72); border-color: rgba(18, 121, 154, 0.16);
+}
+:is(.card, .modal) :is(.input, .select, .textarea):hover:not(:disabled):not(:focus):not(.has-error),
+:is(.card, .modal) .dtp-field:hover:not(:focus-within):not(.is-open):not(.has-error) {
+  background-color: rgba(255, 255, 255, 0.85); border-color: rgba(18, 121, 154, 0.28);
+}
+:is(.card, .modal) :is(.input, .select, .textarea):focus:not(:disabled),
+:is(.card, .modal) .dtp-field:is(.is-open, :focus-within) {
+  background-color: rgba(255, 255, 255, 0.92); border-color: rgba(18, 121, 154, 0.55); box-shadow: none;
+}
+:is(.card, .modal) :is(.input, .select, .textarea).has-error { background-color: rgba(255, 255, 255, 0.72); }
+:is(.card, .modal) :is(.input, .select, .textarea):disabled { background-color: rgba(255, 255, 255, 0.4); }
 .modal .btn-secondary { border-color: rgba(2, 48, 71, 0.13); box-shadow: none; }
 
 /* ---------- Navigasi bulan/minggu: tombol bulat ‹ › terpisah + label dalam pil kaca (Keuangan, Transaksi, Kalender) ---------- */
@@ -1678,3 +1692,4 @@ a.month-nav-label { min-width: 0; }
   .habit-row { position: relative; padding-right: 3rem; }
   .habit-row > .row-actions { position: absolute; top: 0.6rem; right: 0.35rem; }
 }
+
