@@ -2179,90 +2179,60 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
 
 }
 
-/* ---- Ponsel: glassmorphism untuk elemen di atas kartu (pil, kotak, menu) ----
-   Senada dengan kolom isian di kartu: isi bening bergradasi, garis tipis biru merek, sorot putih di tepi atas,
-   tanpa bayangan besar (bayangan di dalam kartu putih tampak seperti noda). */
+/* ---- Ponsel: SATU resep kaca (sama dengan kartu & strip tanggal) untuk semua kontrol kecil ----
+   Kaca putih tembus pandang + kilau di atas + tepi putih 1,5px + blur. Di atas latar halaman tanpa bayangan;
+   di dalam kartu/modal diberi bayangan netral tipis agar kaca terangkat dari permukaan kartu. */
 :root {
-  --glass-chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.6) 55%, rgba(222, 239, 246, 0.7) 100%);
+  --glass-chip-bg: var(--kilau), rgba(255, 255, 255, 0.55);
   --glass-chip-edge: rgba(255, 255, 255, 0.95);
-  --glass-chip-shadow: 0 0 0 1px rgba(18, 121, 154, 0.09), 0 3px 8px -3px rgba(18, 121, 154, 0.22), inset 0 1px 0 #fff, inset 0 -1px 2px rgba(18, 121, 154, 0.08);
+  --glass-chip-lift: 0 2px 8px -3px rgba(2, 48, 71, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 @media (max-width: 767.98px) {
-  :is(.card, .modal) .btn-secondary,
-  .stat-tile, .card .card:not(.grid-cards > .card):not(.kpi), details.disclosure, .form-more, .tg-linked, .ai-examples li, .dtp-chip, .choice {
-    background: var(--glass-chip-bg); border: 1px solid var(--glass-chip-edge); box-shadow: var(--glass-chip-shadow);
-    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  /* Di atas latar halaman. */
+  .topbar .hdr-btn, .topbar .user-btn .avatar, .filter-bar > .filter-toggle, .search > .input[type="search"],
+  .app-sections .row-2 .panel-head .select {
+    background: var(--glass-chip-bg); border: 1.5px solid var(--glass-chip-edge); box-shadow: none;
+    -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+  }
+  /* Di dalam kartu & modal. */
+  :is(.card, .modal) .btn-secondary, .modal-close,
+  .stat-tile, .card .card:not(.grid-cards > .card):not(.kpi), details.disclosure, .form-more, .tg-linked, .ai-examples li, .dtp-chip, .choice,
+  .day-dot-mark {
+    background: var(--glass-chip-bg); border: 1.5px solid var(--glass-chip-edge); box-shadow: var(--glass-chip-lift);
+    -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
   }
   :is(.card, .modal) .btn-secondary { color: var(--text-heading); }
-  :is(.card, .modal) .btn-secondary:hover:not(:disabled), :is(.card, .modal) .btn-secondary:active:not(:disabled), .choice:hover {
-    background: linear-gradient(160deg, #fff 0%, rgba(255, 255, 255, 0.8) 100%); border-color: rgba(18, 121, 154, 0.28);
-  }
-  .choice:has(input:checked) { background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(228, 242, 247, 0.85) 100%); border-color: rgba(18, 121, 154, 0.55); }
   :is(.card, .modal) .btn-secondary.is-danger { color: var(--err); }
+  /* Ditekan/disorot: kaca sedikit lebih terang. */
+  .topbar .hdr-btn:hover, .topbar .hdr-btn[aria-expanded='true'], .filter-bar > .filter-toggle[aria-expanded="true"], .modal-close:hover,
+  :is(.card, .modal) .btn-secondary:hover:not(:disabled), :is(.card, .modal) .btn-secondary:active:not(:disabled), .choice:hover {
+    background: var(--kilau), rgba(255, 255, 255, 0.85); border-color: #fff;
+  }
+  .choice:has(input:checked) { background: var(--kilau), rgba(255, 255, 255, 0.85); border-color: rgba(18, 121, 154, 0.5); }
+  .filter-bar > .filter-toggle[aria-expanded="true"] { color: var(--brand-ink); }
+
+  /* Kolom cari: pil kaca, ikon di atas lapisan kaca. */
+  .search > .input[type="search"] { height: 44px; border-radius: 999px; padding-left: 2.6rem; }
+  .search > .search-icon { z-index: 1; left: 1rem; }
+  .search > .input[type="search"]:focus { background: var(--kilau), rgba(255, 255, 255, 0.9); border-color: rgba(18, 121, 154, 0.5); }
+  /* Pil rentang (mis. "14 hari terakhir"): panah dropdown di atas kaca. */
+  .app-sections .row-2 .panel-head .select {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.6rem center / 16px 16px, var(--glass-chip-bg);
+  }
+
+  /* Hari kebiasaan: ubin kaca kecil; yang sudah check-in biru penuh. */
+  .day-dot-mark { width: 30px; height: 30px; border-radius: 10px; transition: background var(--dur) var(--ease), transform var(--dur) var(--ease); }
+  .day-dot:hover .day-dot-mark { background: var(--glass-chip-bg); }
+  .day-dot:active .day-dot-mark { transform: scale(0.9); }
+  .day-dot.done .day-dot-mark, .day-dot.done:hover .day-dot-mark { background: var(--brand); border-color: var(--brand); }
 
   /* Menu ⋯: panel kaca mengambang. */
   .ovf-menu {
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.6) 100%) !important;
-    border: 1px solid rgba(18, 121, 154, 0.12) !important; border-radius: 20px !important;
-    box-shadow: 0 12px 32px -12px rgba(2, 48, 71, 0.22), 0 1px 3px rgba(2, 48, 71, 0.06), inset 0 1px 0 #fff !important;
+    background: var(--kilau), rgba(255, 255, 255, 0.78) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.95) !important; border-radius: 20px !important;
+    box-shadow: 0 12px 32px -12px rgba(2, 48, 71, 0.22), 0 1px 3px rgba(2, 48, 71, 0.06) !important;
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important; backdrop-filter: blur(24px) saturate(180%) !important;
   }
   .ovf-menu .btn, .ovf-menu .btn-secondary { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .ovf-menu .btn:active { background: rgba(18, 121, 154, 0.08) !important; }
-}
-
-/* Ponsel: kolom cari jadi pil kaca; kotak hari kebiasaan jadi ubin kaca kecil */
-@media (max-width: 767.98px) {
-  .search > .input[type="search"] {
-    height: 44px; border-radius: 999px;
-    background: var(--glass-chip-bg); border: 1px solid var(--glass-chip-edge); box-shadow: var(--glass-chip-shadow);
-    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-  }
-  .search > .search-icon { z-index: 1; left: 1rem; }
-  .search > .input[type="search"] { padding-left: 2.6rem; }
-  .search > .input[type="search"]:focus { background: #fff; box-shadow: var(--glass-chip-shadow), 0 0 0 3px rgba(18, 121, 154, 0.18); }
-  .day-dot-mark { width: 30px; height: 30px; border-radius: 10px; background: rgba(18, 121, 154, 0.07); border: 1px solid rgba(18, 121, 154, 0.08); transition: background var(--dur) var(--ease), transform var(--dur) var(--ease); }
-  .day-dot:hover .day-dot-mark { background: rgba(18, 121, 154, 0.07); }
-  .day-dot:active .day-dot-mark { transform: scale(0.9); }
-  .day-dot.done .day-dot-mark, .day-dot.done:hover .day-dot-mark { background: var(--brand); border-color: var(--brand); }
-}
-
-/* Ponsel: SATU resep kaca untuk semua kontrol kecil (ikon atas, tutup modal, Saring, tab aktif, pil, ubin, kolom cari,
-   pilihan, hari kebiasaan) — atas terang, bawah berona biru tipis, sorot putih di tepi atas, bayangan pendek rapat. */
-@media (max-width: 767.98px) {
-  .topbar .hdr-btn, .topbar .user-btn .avatar, .modal-close, .filter-bar > .filter-toggle,
-  .tab-glider, .seg > .on, .seg > .on:hover, .day-dot-mark, .home .home-badges .badge-chip, .week-day:not(.is-today) {
-    background: var(--glass-chip-bg); border: 1px solid var(--glass-chip-edge); box-shadow: var(--glass-chip-shadow);
-    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-  }
-  .topbar .hdr-btn:hover, .topbar .hdr-btn[aria-expanded='true'], .filter-bar > .filter-toggle[aria-expanded="true"], .modal-close:hover {
-    background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.8) 55%, rgba(222, 239, 246, 0.85) 100%);
-  }
-  /* Hari kebiasaan: ubin kaca kecil, bayangan lebih tipis agar tujuh ubin berjajar tetap tenang. */
-  .day-dot-mark, .day-dot:hover .day-dot-mark { background: var(--glass-chip-bg); box-shadow: 0 0 0 1px rgba(18, 121, 154, 0.09), 0 2px 4px -2px rgba(18, 121, 154, 0.2), inset 0 1px 0 #fff; }
-  .day-dot.done .day-dot-mark, .day-dot.done:hover .day-dot-mark {
-    background: linear-gradient(180deg, #2b9cbd 0%, var(--brand) 100%); border-color: rgba(255, 255, 255, 0.5);
-    box-shadow: 0 2px 6px -2px rgba(18, 121, 154, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  }
-  /* Pilihan aktif: kaca yang sama, ditandai garis merek. */
-  .choice:has(input:checked) { background: linear-gradient(180deg, #fff 0%, rgba(236, 246, 250, 0.85) 100%); box-shadow: 0 0 0 1.5px rgba(18, 121, 154, 0.55), 0 3px 8px -3px rgba(18, 121, 154, 0.25), inset 0 1px 0 #fff; }
-  :is(.card, .modal) .btn-secondary:hover:not(:disabled), :is(.card, .modal) .btn-secondary:active:not(:disabled), .choice:hover {
-    background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.8) 55%, rgba(222, 239, 246, 0.85) 100%); border-color: #fff;
-  }
-  /* Kolom isian di kartu/modal: kaca yang sama tanpa bayangan angkat (tetap terbaca sebagai kolom). */
-  :is(.card, .modal) :is(.input, .textarea, .dtp-field):not(.has-error):not(:focus):not(:focus-within) {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 248, 251, 0.7) 100%);
-    box-shadow: inset 0 1px 0 #fff;
-  }
-  .week-day.is-today { background: linear-gradient(180deg, #2b9cbd 0%, var(--brand) 100%); border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 4px 10px -4px rgba(18, 121, 154, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-  .app-sections .row-2 .panel-head .select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"), var(--glass-chip-bg); background-repeat: no-repeat, no-repeat; background-size: 16px 16px, 100% 100%;
-    background-position: right 0.6rem center, 0 0; background-color: transparent;
-    border: 1px solid var(--glass-chip-edge); box-shadow: var(--glass-chip-shadow);
-  }
-  :is(.card, .modal) .select:not(.has-error):not(:focus) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 248, 251, 0.7) 100%);
-    background-repeat: no-repeat, no-repeat; background-size: 16px 16px, 100% 100%; background-position: right 0.75rem center, 0 0;
-    box-shadow: inset 0 1px 0 #fff;
-  }
 }
