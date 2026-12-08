@@ -2406,6 +2406,17 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   :is(.items li, .ms, .cell-actions) .ovf > .ovf-toggle svg { transform: rotate(90deg); }
   /* Menu ⋯ baris (tugas) juga tegak ⋮, seragam dengan menu lain di ponsel. */
   .row-actions-more > .row-act svg { transform: rotate(90deg); }
+  /* …dan tampil sebagai tombol bulat kaca yang sama dengan ⋮ lain (kartu rekening, tahapan), bukan titik abu-abu polos. */
+  .row-actions-more > .row-act {
+    width: 34px; height: 34px; border-radius: 999px; color: var(--text-heading);
+    background: var(--kilau), rgba(255, 255, 255, 0.55); border: 1.5px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 2px 8px -3px rgba(2, 48, 71, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .row-actions-more > .row-act::after { inset: -4px; }
+  .row-actions-more > .row-act[aria-expanded='true'] { background: var(--brand-soft); color: var(--brand-ink); }
+  /* Pratinjau isi catatan: pertahankan baris baru dan benar-benar dipotong 3 baris
+     (kelas .block menimpa display -webkit-box sehingga line-clamp tidak bekerja). */
+  .note-row .item-sub.line-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; white-space: pre-line; }
   /* Daftar ber-menu ikut gulir halaman (tanpa gulir dalam) agar menu tidak terpotong. */
   .items-scroll:has(.ovf, .row-actions) { max-height: none; overflow: visible; animation: none; -webkit-mask-image: none; mask-image: none; }
 }
