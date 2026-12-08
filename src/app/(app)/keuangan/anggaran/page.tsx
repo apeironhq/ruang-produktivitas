@@ -11,6 +11,7 @@ import { str } from '@/lib/url'
 import { copyBudgets, deleteBudget, deleteCategory } from '../actions'
 import { AccountButton, BudgetButton, CategoryButton, TransactionButton } from '../FinanceForms'
 import { FinanceTabs, MonthNav } from '../FinanceNav'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 
 export const metadata: Metadata = { title: 'Anggaran' }
 
@@ -86,9 +87,12 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
                       {formatRupiah(b.spent)} dari {formatRupiah(b.limit)} · {left >= 0 ? `sisa ${formatRupiah(left)}` : <span className="overdue">lewat {formatRupiah(-left)}</span>}
                     </span>
                   </div>
-                  <BudgetButton categories={categories} month={month} monthLabel={label} preset={{ category_id: b.category_id, limit_amount: b.limit }} />
-                  <ConfirmButton action={deleteBudget.bind(null, b.id)} title="Hapus anggaran?" message={`Anggaran ${catName.get(b.category_id)} untuk ${label} dihapus. Transaksinya tidak terpengaruh.`}
-                    className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus anggaran"><Trash2 size={15} /></ConfirmButton>
+                  {/* Ponsel: ubah & hapus di menu ⋮; desktop: tetap berjajar. */}
+                  <OverflowActions label={`Aksi anggaran ${catName.get(b.category_id) ?? ''}`}>
+                    <BudgetButton categories={categories} month={month} monthLabel={label} preset={{ category_id: b.category_id, limit_amount: b.limit }} />
+                    <ConfirmButton action={deleteBudget.bind(null, b.id)} title="Hapus anggaran?" message={`Anggaran ${catName.get(b.category_id)} untuk ${label} dihapus. Transaksinya tidak terpengaruh.`}
+                      className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus anggaran"><Trash2 size={15} /></ConfirmButton>
+                  </OverflowActions>
                 </li>
               )
             })}
@@ -113,9 +117,11 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
                 {categories.filter((c) => c.type === type).map((c) => (
                   <li key={c.id} className="item">
                     <span className="item-title flex-1 min-w-0 truncate">{c.name}</span>
-                    <CategoryButton category={c} />
-                    <ConfirmButton action={deleteCategory.bind(null, c.id)} title="Hapus kategori?" message={`Kategori "${c.name}" dihapus. Transaksi lamanya menjadi tanpa kategori dan anggarannya ikut terhapus.`}
-                      className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus kategori ${c.name}`}><Trash2 size={15} /></ConfirmButton>
+                    <OverflowActions label={`Aksi kategori ${c.name}`}>
+                      <CategoryButton category={c} />
+                      <ConfirmButton action={deleteCategory.bind(null, c.id)} title="Hapus kategori?" message={`Kategori "${c.name}" dihapus. Transaksi lamanya menjadi tanpa kategori dan anggarannya ikut terhapus.`}
+                        className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus kategori ${c.name}`}><Trash2 size={15} /></ConfirmButton>
+                    </OverflowActions>
                   </li>
                 ))}
               </ul>

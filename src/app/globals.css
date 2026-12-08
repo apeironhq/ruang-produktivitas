@@ -2374,3 +2374,14 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .acct-card .ovf-menu .btn:has(.btn-text) { width: 100%; padding: 0 0.75rem; justify-content: flex-start; }
   .acct-card .ovf-menu .btn-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
+
+@media (max-width: 767.98px) {
+  /* Baris daftar (kategori, anggaran): ✎ 🗑 digabung ke satu ⋮ kecil di ujung baris. */
+  .items > li > .ovf { margin-left: 0.25rem; }
+  .items > li > .ovf > .ovf-toggle { width: 34px; height: 34px; border-radius: 999px; }
+  .items > li > .ovf > .ovf-toggle svg { transform: rotate(90deg); }
+}
+@media (max-width: 767.98px) {
+  /* Daftar di bagian ber-label: ikut gulir halaman (tanpa gulir dalam) agar menu ⋮ tidak terpotong. */
+  .sec-out .items-scroll { max-height: none; overflow: visible; animation: none; -webkit-mask-image: none; mask-image: none; }
+}
