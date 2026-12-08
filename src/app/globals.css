@@ -2154,9 +2154,15 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .page:has(> .back-link:first-child) > .kpis:has(> :nth-child(4)) > .kpi:nth-child(odd) { box-shadow: none; }
   .page:has(> .back-link:first-child) > .kpis:has(> :nth-child(4)) > .kpi:nth-child(even) { box-shadow: inset 1px 0 0 rgba(2, 48, 71, 0.07); }
   .page:has(> .back-link:first-child) > .kpis:has(> :nth-child(4)) > .kpi:nth-child(n+3) { border-top: 1px solid rgba(2, 48, 71, 0.07); }
-  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-icon,
-  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-spark,
-  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-progress { display: none !important; }
+  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-spark { display: none !important; }
+  /* Ikon bulat berwarna lembut di atas angka; garis progres tipis di bawah label (bila ada). */
+  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-top { display: contents; }
+  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-icon {
+    order: -1; position: static !important; inset: auto; transform: none; align-self: center; width: 32px; height: 32px; margin: 0 auto 0.35rem;
+    background: color-mix(in srgb, var(--kpi-c) 15%, #fff) !important; color: var(--kpi-c) !important;
+  }
+  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-icon svg { width: 16px; height: 16px; }
+  .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-progress { order: 4; width: 100%; max-width: 72px; margin: 0.45rem auto 0; }
   .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-value { display: block; width: 100%; text-align: center; font-size: 1.375rem; }
   .page:has(> .back-link:first-child) > .kpis > .kpi { justify-content: flex-start !important; }
   .page:has(> .back-link:first-child) > .kpis > .kpi .kpi-body > .min-w-0 { width: 100%; }

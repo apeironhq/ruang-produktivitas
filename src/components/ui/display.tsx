@@ -66,7 +66,7 @@ export function KpiCard({ label, value, unit, icon, color, series = [], thisWeek
   const body = (
     <>
       <div className="kpi-top">
-        <span className="kpi-icon" style={solid(color)} aria-hidden="true">{icon}</span>
+        <span className="kpi-icon" style={{ ...solid(color), '--kpi-c': color } as React.CSSProperties} aria-hidden="true">{icon}</span>
         <span className="kpi-label">{label}</span>
         {delta && (
           <span className={`kpi-pill${delta.flat ? '' : delta.up !== !!invert ? ' up' : ' down'}`}>
