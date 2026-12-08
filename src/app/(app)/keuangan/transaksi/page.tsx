@@ -58,7 +58,8 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/transa
         actions={accounts.length ? <TransactionButton accounts={accounts} categories={categories} today={today} /> : <AccountButton />} />
       <FinanceTabs />
 
-      <section className="card" aria-labelledby="tx-title">
+      <div className="mobile-only"><MonthNav base="/keuangan/transaksi" label={label} prev={r.prev} next={r.next} isCurrent={month === today.slice(0, 7)} /></div>
+      <section className="card list-section" aria-labelledby="tx-title">
         <SectionHead quiet id="tx-title" icon={<Receipt size={18} />} title="Transaksi" desc={<>Bulan <span className="capitalize">{label}</span> · transfer digabung menjadi satu baris</>}>
           <MonthNav base="/keuangan/transaksi" label={label} prev={r.prev} next={r.next} isCurrent={month === today.slice(0, 7)} />
         </SectionHead>

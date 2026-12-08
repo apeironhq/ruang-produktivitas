@@ -60,7 +60,7 @@ export default async function Page({ searchParams }: PageProps<'/belajar'>) {
   const goalTitle = new Map(goals.map((g) => [g.id, g.title]))
 
   return (
-    <div className="page">
+    <div className="page list-page">
       <PageHead title="Ruang Belajar" description="Bidang belajar, sumber, modul, dan riwayat sesi — semua progres dihitung dari data."
         actions={<><NewSubjectButton goals={goals} className="btn btn-secondary" /><SessionButton subjects={bundles} today={today} /></>} />
 
@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: PageProps<'/belajar'>) {
         <Link href={hrefWith('/belajar', sp, { tab: 'arsip' })} className={`tab${showArchived ? ' active' : ''}`}>Diarsipkan<span className="tab-count">{subjects.length - active.length}</span></Link>
       </TabNav>
 
-      <section className="card" aria-labelledby="subj-title">
+      <section className="card list-section" aria-labelledby="subj-title">
         <SectionHead quiet id="subj-title" icon={<BookOpen size={18} />} title="Bidang belajar" desc="Progres = modul selesai ÷ modul yang berlaku">
           {shown.length > 0 && <span className="badge">{shown.length} bidang</span>}
         </SectionHead>

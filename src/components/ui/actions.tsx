@@ -80,10 +80,22 @@ export function ConfirmButton({ action, title, message, confirmLabel = 'Hapus', 
   action: () => Promise<ActionState>; title: string; message: string; confirmLabel?: string; children: React.ReactNode; className?: string; redirect?: string; ariaLabel?: string
 }) {
   const [open, setOpen] = useState(false)
-  const { pending, run } = useRunAction()
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)} aria-label={ariaLabel}>{children}</button>
+      <ConfirmDialog open={open} onClose={() => setOpen(false)} action={action} title={title} message={message} confirmLabel={confirmLabel} redirect={redirect} />
+    </>
+  )
+}
+
+/** Dialog konfirmasi tindakan berbahaya (dipakai ConfirmButton & menu ⋯). */
+export function ConfirmDialog({ open, onClose, action, title, message, confirmLabel = 'Hapus', redirect }: {
+  open: boolean; onClose: () => void; action: () => Promise<ActionState>; title: string; message: string; confirmLabel?: string; redirect?: string
+}) {
+  const { pending, run } = useRunAction()
+  const setOpen = (v: boolean) => { if (!v) onClose() }
+  return (
+    <>
       <Modal open={open} onClose={() => setOpen(false)} closable={!pending} icon={<TriangleAlert size={18} />} tone="danger" size="sm"
         title={title} subtitle="Tindakan ini tidak dapat dibatalkan."
         footer={

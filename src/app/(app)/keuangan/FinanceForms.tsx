@@ -1,7 +1,10 @@
 'use client'
 
 import { DateTimePicker } from '@/components/ui/DateTimePicker'
-import { ArrowLeftRight, Landmark, Pencil, Rabbit, Plus, Tags, Wallet } from 'lucide-react'
+import { ArrowLeftRight, Landmark, Pencil, Rabbit, Plus, Tags, Trash2, Wallet } from 'lucide-react'
+import { ConfirmDialog } from '@/components/ui/actions'
+import { ActionMenu } from '@/components/ui/RowActions'
+import type { ActionState } from '@/lib/action'
 import { useState } from 'react'
 import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { ACCOUNT_KIND } from '@/lib/labels'
@@ -116,6 +119,25 @@ export function TransactionButton({ accounts, categories, today, kind, label = '
       <button type="button" className={className} disabled={none} title={none ? 'Tambahkan rekening terlebih dahulu' : undefined}
         onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
       {open && <TransactionFormModal key={key} open onClose={() => setOpen(false)} initial={emptyTx(today, accounts, kind)} accounts={accounts} categories={categories} />}
+    </>
+  )
+}
+
+/** Aksi baris transaksi di ponsel: menu ⋯ (Ubah · Hapus), sama dengan daftar tugas. */
+export function TxRowActions({ label, initial, accounts, categories, onDelete, deleteTitle, deleteMessage }: {
+  label: string; initial: TxValues; accounts: AccountWithBalance[]; categories: Category[]
+  onDelete: () => Promise<ActionState>; deleteTitle: string; deleteMessage: string
+}) {
+  const [edit, setEdit] = useState(false)
+  const [del, setDel] = useState(false)
+  return (
+    <>
+      <ActionMenu label={label} items={[
+        { key: 'ubah', label: 'Ubah', icon: <Pencil size={16} />, onSelect: () => setEdit(true) },
+        { key: 'hapus', label: 'Hapus', icon: <Trash2 size={16} />, danger: true, onSelect: () => setDel(true) },
+      ]} />
+      {edit && <TransactionFormModal open onClose={() => setEdit(false)} initial={initial} accounts={accounts} categories={categories} />}
+      <ConfirmDialog open={del} onClose={() => setDel(false)} action={onDelete} title={deleteTitle} message={deleteMessage} />
     </>
   )
 }

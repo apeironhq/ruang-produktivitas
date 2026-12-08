@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: PageProps<'/jurnal'>) {
         </Link>
       </TabNav>
 
-      <section className="card" aria-labelledby="note-title">
+      <section className="card list-section" aria-labelledby="note-title">
         <SectionHead quiet id="note-title" icon={<NotebookPen size={18} />} title={archived ? 'Arsip' : kind ? JOURNAL_KIND[kind]!.label : 'Semua catatan'}
           desc={archived ? 'Catatan yang diarsipkan — kembalikan kapan saja' : 'Terbaru di atas'}>
           {total > 0 && <span className="badge">{formatNumber(total)} catatan</span>}
@@ -118,8 +118,8 @@ export default async function Page({ searchParams }: PageProps<'/jurnal'>) {
                 )
               })}
             </ul>
-            <nav className="card-foot" aria-label="Paginasi">
-              <p className="text-caption">Menampilkan <strong>{formatNumber((page - 1) * PER_PAGE + 1)}–{formatNumber(Math.min(total, page * PER_PAGE))}</strong> dari <strong>{formatNumber(total)}</strong></p>
+            <nav className={`card-foot${pages > 1 ? '' : ' count-foot'}`} aria-label="Paginasi">
+              <p className="text-caption hide-mobile">Menampilkan <strong>{formatNumber((page - 1) * PER_PAGE + 1)}–{formatNumber(Math.min(total, page * PER_PAGE))}</strong> dari <strong>{formatNumber(total)}</strong></p>
               {pages > 1 && (
                 <div className="flex items-center gap-2">
                   {page > 1 ? <Link className="btn btn-secondary btn-sm btn-icon" aria-label="Halaman sebelumnya" href={pageHref('/jurnal', sp, page - 1)}><ChevronLeft size={16} /></Link>

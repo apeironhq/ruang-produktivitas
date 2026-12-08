@@ -111,7 +111,7 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
         </TabNav>
       )}
 
-      <section className={`card task-section${view === 'daftar' ? ' is-list' : ''}`} aria-labelledby="task-title">
+      <section className={`card task-section${view === 'daftar' ? ' list-section' : ''}`} aria-labelledby="task-title">
         <SectionHead quiet id="task-title" icon={<CheckSquare size={18} />} title={view === 'papan' ? 'Papan tugas' : 'Daftar tugas & kegiatan'}
           desc={view === 'papan' ? 'Tugas dikelompokkan menurut status' : 'Centang lingkaran untuk menandai tugas selesai'}>
           <div className="seg" role="group" aria-label="Tampilan">

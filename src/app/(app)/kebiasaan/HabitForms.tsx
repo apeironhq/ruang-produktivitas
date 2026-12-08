@@ -1,8 +1,10 @@
 'use client'
 
-import { Check, Pencil, Plus, Repeat } from 'lucide-react'
+import { Archive, ArchiveRestore, Check, Pencil, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useOptimisticToggle } from '@/components/ui/actions'
+import { ConfirmDialog, useOptimisticToggle, useRunAction } from '@/components/ui/actions'
+import { ActionMenu } from '@/components/ui/RowActions'
+import type { ActionState } from '@/lib/action'
 import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { saveHabit, setCheckin } from './actions'
 
@@ -49,6 +51,28 @@ export function NewHabitButton({ label = 'Kebiasaan baru', className = 'btn btn-
     <>
       <button type="button" className={className} onClick={() => { setKey((k) => k + 1); setOpen(true) }}><Plus size={16} />{label}</button>
       {open && <HabitFormModal key={key} open onClose={() => setOpen(false)} initial={emptyHabit()} />}
+    </>
+  )
+}
+
+/** Aksi baris kebiasaan: ikon di desktop, menu ⋯ di ponsel (Ubah · Arsipkan/Aktifkan · Hapus). */
+export function HabitRowActions({ initial, archived, onArchive, onDelete, deleteMessage }: {
+  initial: HabitValues; archived: boolean; onArchive: () => Promise<ActionState>; onDelete: () => Promise<ActionState>; deleteMessage: string
+}) {
+  const [edit, setEdit] = useState(false)
+  const [del, setDel] = useState(false)
+  const { run } = useRunAction()
+  return (
+    <>
+      <ActionMenu label={initial.name} items={[
+        { key: 'ubah', label: 'Ubah', icon: <Pencil size={16} />, onSelect: () => setEdit(true) },
+        archived
+          ? { key: 'aktifkan', label: 'Aktifkan', icon: <ArchiveRestore size={16} />, onSelect: () => run(onArchive) }
+          : { key: 'arsip', label: 'Arsipkan', icon: <Archive size={16} />, warn: true, onSelect: () => run(onArchive) },
+        { key: 'hapus', label: 'Hapus', icon: <Trash2 size={16} />, danger: true, onSelect: () => setDel(true) },
+      ]} />
+      {edit && <HabitFormModal open onClose={() => setEdit(false)} initial={initial} />}
+      <ConfirmDialog open={del} onClose={() => setDel(false)} action={onDelete} title="Hapus kebiasaan?" message={deleteMessage} />
     </>
   )
 }

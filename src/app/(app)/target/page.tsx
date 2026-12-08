@@ -38,7 +38,7 @@ export default async function Page({ searchParams }: PageProps<'/target'>) {
   const today = todayIn(user.timezone)
 
   return (
-    <div className="page">
+    <div className="page list-page">
       <PageHead title="Target Saya" description="Tetapkan target, pecah menjadi tahapan, dan pantau perkembangannya." actions={<NewGoalButton today={today} />} />
 
       <div className="kpis kpis-3">
@@ -57,7 +57,7 @@ export default async function Page({ searchParams }: PageProps<'/target'>) {
         ))}
       </TabNav>
 
-      <section className="card" aria-labelledby="goal-title">
+      <section className="card list-section" aria-labelledby="goal-title">
         <SectionHead quiet id="goal-title" icon={<Target size={18} />} title={`Target ${tab.label.toLowerCase()}`}
           desc={tab.status === 'aktif' ? 'Progres dihitung dari satu sumber data' : tab.status === 'tercapai' ? 'Tercatat sekali saat syaratnya terpenuhi' : 'Target yang disimpan tanpa dipantau'}>
           {shown.length > 0 && <span className="badge">{shown.length} target</span>}

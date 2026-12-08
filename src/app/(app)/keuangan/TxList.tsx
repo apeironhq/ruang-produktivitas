@@ -4,7 +4,7 @@ import { formatDay, formatRupiah } from '@/lib/format'
 import type { TxRow } from '@/lib/finance'
 import type { AccountWithBalance, Category } from '@/lib/types'
 import { deleteTransaction } from './actions'
-import { EditTransactionButton } from './FinanceForms'
+import { EditTransactionButton, TxRowActions } from './FinanceForms'
 
 const ICON = {
   pemasukan: { icon: <ArrowDownLeft size={16} />, color: 'var(--ok)' },
@@ -30,14 +30,17 @@ export function TxAmount({ r }: { r: TxRow }) {
 export function TxTable({ rows, accounts, categories, allAccounts }: { rows: TxRow[]; accounts: AccountWithBalance[]; categories: Category[]; allAccounts: AccountWithBalance[] }) {
   const cat = new Map(categories.map((c) => [c.id, c.name]))
   const acc = new Map(allAccounts.map((a) => [a.id, a.name]))
+  const initial = (r: TxRow) => ({
+    id: r.kind === 'transfer' ? undefined : r.id, group_id: r.transfer_group_id, kind: r.kind, amount: r.amount, account_id: r.account_id,
+    to_account_id: r.to_account_id, category_id: r.category_id, occurred_on: r.occurred_on, note: r.note,
+  })
+  const delTitle = (r: TxRow) => (r.kind === 'transfer' ? 'Hapus transfer?' : 'Hapus transaksi?')
+  const delMsg = (r: TxRow) => (r.kind === 'transfer' ? 'Kedua mutasi transfer ini dihapus dan saldo kedua rekening dihitung ulang.' : 'Transaksi dihapus dan saldo rekening dihitung ulang.')
+  const editAccounts = accounts.length ? accounts : allAccounts
   const actions = (r: TxRow) => (
     <>
-      <EditTransactionButton accounts={accounts.length ? accounts : allAccounts} categories={categories} initial={{
-        id: r.kind === 'transfer' ? undefined : r.id, group_id: r.transfer_group_id, kind: r.kind, amount: r.amount, account_id: r.account_id,
-        to_account_id: r.to_account_id, category_id: r.category_id, occurred_on: r.occurred_on, note: r.note,
-      }} />
-      <ConfirmButton action={deleteTransaction.bind(null, r.id, r.transfer_group_id)} title={r.kind === 'transfer' ? 'Hapus transfer?' : 'Hapus transaksi?'}
-        message={r.kind === 'transfer' ? 'Kedua mutasi transfer ini dihapus dan saldo kedua rekening dihitung ulang.' : 'Transaksi dihapus dan saldo rekening dihitung ulang.'}
+      <EditTransactionButton accounts={editAccounts} categories={categories} initial={initial(r)} />
+      <ConfirmButton action={deleteTransaction.bind(null, r.id, r.transfer_group_id)} title={delTitle(r)} message={delMsg(r)}
         className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus transaksi"><Trash2 size={15} /></ConfirmButton>
     </>
   )
@@ -56,7 +59,8 @@ export function TxTable({ rows, accounts, categories, allAccounts }: { rows: TxR
             </span>
             <span className="tx-side">
               <TxAmount r={r} />
-              <span className="tx-acts">{actions(r)}</span>
+              <span className="tx-acts"><TxRowActions label={txTitle(r, cat, acc)} initial={initial(r)} accounts={editAccounts} categories={categories}
+                onDelete={deleteTransaction.bind(null, r.id, r.transfer_group_id)} deleteTitle={delTitle(r)} deleteMessage={delMsg(r)} /></span>
             </span>
           </li>
         )

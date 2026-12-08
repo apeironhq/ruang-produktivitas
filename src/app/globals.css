@@ -1569,11 +1569,14 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
   /* Tab saringan: pil 40px, bisa digeser sampai tepi layar, pudar di kanan sebagai tanda masih ada lanjutannya. */
   .tabs { padding-right: 2rem; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent); }
   .tab { height: 40px; }
-  /* Daftar tugas: tanpa kartu pembungkus & judul ganda; daftarnya sendiri yang jadi permukaan. */
-  .task-section.is-list { background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .task-section.is-list > .card-header { display: none; }
-  .task-section.is-list > .card-filters { padding: 0 0 0.75rem; border-bottom: 0; }
-  .task-section.is-list > .items, .task-section.is-list > .empty { border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); background: var(--kilau), var(--card-glass); overflow: hidden; }
+  /* Halaman daftar (Tugas, Jurnal, Proyek, Target, Kebiasaan, Belajar, Transaksi): tanpa kartu pembungkus & judul ganda; daftarnya sendiri yang jadi permukaan. */
+  .list-section { background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .list-section > .card-header { display: none; }
+  .list-section > .card-filters { padding: 0 0 0.75rem; border-bottom: 0; }
+  .list-section > .items, .list-section > .empty, .list-section > .tx-wrap { border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); background: var(--kilau), var(--card-glass); }
+  .list-section > .card-body { padding: 0; }
+  .list-section .grid-cards > .card { background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); }
+  .list-section > .card-foot { border-top: 0; padding: 0.75rem 0.25rem 0; }
   /* Seluruh baris tugas bisa diketuk; centang & menu tetap di atasnya. */
   .task-row { position: relative; }
   .task-row .task-title::after { content: ''; position: absolute; inset: 0; }
@@ -1661,3 +1664,17 @@ a.month-nav-label { min-width: 0; }
 .settings-nav.has-glider .settings-link.active, .settings-nav.has-glider .settings-link.active:hover { background: none; }
 .settings-nav.has-glider .settings-link.is-pressed { color: var(--brand-ink); }
 .settings-nav.has-glider .settings-link:not(.active):hover { background: rgba(255, 255, 255, 0.45); }
+
+/* ---------- Ponsel: elemen khusus ponsel & baris transaksi ---------- */
+.mobile-only { display: none; }
+@media (max-width: 767.98px) {
+  .mobile-only { display: block; }
+  /* Transaksi: nominal & menu ⋯ sebaris, seperti daftar tugas. */
+  .tx-side { flex-direction: row; align-items: center; gap: 0.15rem; }
+  .tx-acts { margin: 0 -8px 0 0; }
+}
+/* Kebiasaan di ponsel: menu ⋯ di kanan atas baris (seperti daftar tugas), bukan terlempar ke baris paling bawah. */
+@media (max-width: 767.98px) {
+  .habit-row { position: relative; padding-right: 3rem; }
+  .habit-row > .row-actions { position: absolute; top: 0.6rem; right: 0.35rem; }
+}

@@ -26,9 +26,9 @@ export function RemovableRow({ className, children }: { className?: string; chil
 
 /* ---------- Tampilan: ikon langsung di desktop, menu ⋯ di ponsel ---------- */
 
-interface Item { key: string; label: string; icon: React.ReactNode; danger?: boolean; warn?: boolean; onSelect: () => void }
+export interface Item { key: string; label: string; icon: React.ReactNode; danger?: boolean; warn?: boolean; onSelect: () => void }
 
-function ActionMenu({ items, label }: { items: Item[]; label: string }) {
+export function ActionMenu({ items, label }: { items: Item[]; label: string }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement | null>(null)
   useEffect(() => {
