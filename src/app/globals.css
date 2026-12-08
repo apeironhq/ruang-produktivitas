@@ -2305,8 +2305,12 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   }
   .page:has(> .back-link:first-child) .detail-meta > span + span::before { content: none; }
   .page:has(> .back-link:first-child) .detail-meta > .meta-status {
-    background: color-mix(in srgb, var(--tone-fg) 12%, #fff); border-color: transparent; color: var(--tone-fg); font-weight: var(--fw-semibold);
+    background: var(--kilau), color-mix(in srgb, var(--tone-fg) 12%, #fff); color: var(--tone-fg); font-weight: var(--fw-semibold);
   }
+  /* Semua cip seragam: teks saja (tanpa ikon), tinggi/tepi/huruf sama; tautan mengikuti warna cip. */
+  .page:has(> .back-link:first-child) .detail-meta > span { font-weight: var(--fw-medium); line-height: 1; }
+  .page:has(> .back-link:first-child) .detail-meta > span svg { display: none; }
+  .page:has(> .back-link:first-child) .detail-meta > span a { color: inherit; }
   .page:has(> .back-link:first-child) .detail-meta > .meta-status.tone-neutral { background: var(--n-100); color: var(--n-600); }
 
   /* Judul bagian jadi label di luar kartu; isinya tetap kartu kaca. */
