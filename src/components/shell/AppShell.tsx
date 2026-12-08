@@ -106,7 +106,8 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
     let h1: HTMLElement | null = null, bl: HTMLAnchorElement | null = null
     let h1Bottom = 0, blBottom = 0, barH = 60, lastFade = -1
     const measure = () => {
-      h1 = document.querySelector<HTMLElement>('.shell-content h1')
+      // Judul yang tampil (ada judul khusus ponsel/desktop yang disembunyikan lewat CSS).
+      h1 = [...document.querySelectorAll<HTMLElement>('.shell-content h1')].find((e) => e.offsetParent !== null) ?? null
       bl = document.querySelector<HTMLAnchorElement>('.page > .back-link:first-child')
       const y = window.scrollY
       h1Bottom = h1 ? h1.getBoundingClientRect().bottom + y : 0

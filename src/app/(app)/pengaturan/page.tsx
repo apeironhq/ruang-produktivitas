@@ -59,6 +59,8 @@ export default async function Page({ searchParams }: PageProps<'/pengaturan'>) {
   return (
     <div className={`page settings-page${raw ? ' has-section' : ''}`}>
       {raw && <BackLink href="/pengaturan">Pengaturan</BackLink>}
+      {/* Ponsel: sub-halaman pengaturan berjudul nama bagiannya (seperti layar detail di aplikasi Android). */}
+      {raw && <h1 className="mobile-only settings-section-title">{SECTIONS.find((s) => s.key === section)!.label}</h1>}
       <PageHead title="Pengaturan" description="Akun, Telegram & pengingat, dan Asisten AI." />
       {!raw && (
         <div className="settings-home">

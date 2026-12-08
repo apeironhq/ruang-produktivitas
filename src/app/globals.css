@@ -2260,8 +2260,9 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
    App bar: ← kembali di kiri, aksi (ubah/hapus/⋮) di kanan — tanpa cari, notifikasi & akun.
    Info judul jadi cip; judul bagian jadi label di luar kartu; aksi utama jadi FAB lebar di kanan bawah. */
 @media (max-width: 767.98px) {
-  .topbar.is-detail :is(.search-box, .topbar-actions, .topbar-user) { display: none; }
-  .topbar.is-detail .topbar-title { margin-right: 128px; }
+  /* Berlaku untuk semua layar ber-tombol kembali (detail & sub-halaman pengaturan). */
+  body:has(.page > .back-link:first-child) .topbar :is(.search-box, .topbar-actions, .topbar-user) { display: none; }
+  body:has(.page > .back-link:first-child) .topbar .topbar-title { margin-right: 128px; }
 
   /* Aksi pindah ke app bar (sebaris dengan tombol kembali). */
   .page:has(> .back-link:first-child) .page-head > .detail-actions {
@@ -2282,17 +2283,19 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .page:has(> .back-link:first-child) .detail-actions .ovf { margin-left: 0; }
 
   /* Aksi utama: FAB lebar di kanan bawah, di atas menu bawah. */
+  /* FAB ikon saja (label tetap jadi nama aksesibel); diketuk → formnya muncul. */
   .page:has(> .back-link:first-child) .detail-actions > .btn-primary {
     position: fixed; right: 1.25rem; bottom: calc(132px + env(safe-area-inset-bottom));
-    flex: none; width: auto; height: 56px; padding: 0 1.25rem 0 1.1rem; gap: 0.5rem; border-radius: 18px;
-    font-size: var(--fs-label); box-shadow: 0 10px 24px -8px rgba(18, 121, 154, 0.55);
+    flex: none; width: 56px; height: 56px; padding: 0; gap: 0; border-radius: 18px; justify-content: center;
+    font-size: 0; box-shadow: 0 10px 24px -8px rgba(18, 121, 154, 0.55);
   }
+  .page:has(> .back-link:first-child) .detail-actions > .btn-primary svg { width: 24px; height: 24px; }
   .page:has(> .back-link:first-child) .detail-actions > .btn-primary:active { transform: scale(0.96); }
   .page:has(> .back-link:first-child):has(.detail-actions > .btn-primary) { padding-bottom: 5rem; }
 
   /* Info di bawah judul: cip yang bisa digeser. */
   .page:has(> .back-link:first-child) .detail-meta {
-    flex-wrap: nowrap; gap: 0.4rem; margin: 0.6rem -1rem 0; padding: 2px 1rem; overflow-x: auto; scrollbar-width: none;
+    flex-wrap: nowrap; gap: 0.5rem; margin: 0.75rem -1rem 0.25rem; padding: 2px 1rem; overflow-x: auto; scrollbar-width: none;
   }
   .page:has(> .back-link:first-child) .detail-meta::-webkit-scrollbar { display: none; }
   .page:has(> .back-link:first-child) .detail-meta > span {
@@ -2334,4 +2337,12 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .goal-hero-pct { font-size: 1.125rem; font-weight: var(--fw-semibold); color: var(--text-heading); }
   .goal-hero-now { display: block; font-size: 1.375rem; font-weight: var(--fw-semibold); color: var(--text-heading); line-height: 1.2; }
   .goal-bar-block { display: none; }
+}
+
+@media (max-width: 767.98px) {
+  /* Sub-halaman pengaturan: judul bagian menggantikan "Pengaturan"; tab bagian tak perlu lagi. */
+  .settings-page.has-section > .page-head { display: none; }
+  .settings-section-title.mobile-only { margin: 0.25rem 0 0.5rem; }
+  /* Label bagian di luar kartu: beri ruang dari tepi & dari elemen di atasnya. */
+  .page:has(> .back-link:first-child) :is(section, aside, article).card > .card-header { padding: 0.5rem 0.5rem 0.55rem; }
 }
