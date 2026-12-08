@@ -195,7 +195,7 @@ export function DescCard({ text, place }: { text?: string | null; place: 'top' |
 
 /** Tombol kembali halaman detail: pil kaca kecil + panah kiri. */
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="btn back-link"><ArrowLeft size={16} />{children}</Link>
+  return <Link href={href} className="btn back-link" aria-label={`Kembali ke ${typeof children === 'string' ? children : 'halaman sebelumnya'}`}><ArrowLeft size={16} /><span className="back-link-text">{children}</span></Link>
 }
 
 /** Kepala kartu seragam: ikon 18px + judul + keterangan, aksi di kanan (card-header MDUNDIG). */

@@ -137,7 +137,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
       <div className="page-head">
         <div className="min-w-0">
           <h1>{greet}, {user.displayName}</h1>
-          <p className="text-caption">{formatDayLong(today)} · {openToday ? `${openToday} agenda untuk hari ini` : 'Tidak ada agenda tersisa hari ini'}</p>
+          <p className="text-caption home-date">{formatDayLong(today)}<span className="home-agenda"> · {openToday ? `${openToday} agenda untuk hari ini` : 'Tidak ada agenda tersisa hari ini'}</span></p>
         </div>
         <div className="control-row head-chips">
           {overdueCount > 0 && <Link href="/tugas?tab=terlambat" className="head-chip warn"><AlertCircle size={14} aria-hidden="true" />{overdueCount} terlambat</Link>}

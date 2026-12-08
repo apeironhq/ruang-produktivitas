@@ -89,10 +89,27 @@ function Sidebar({ open, onClose, pathname }: { open: boolean; onClose: () => vo
 
 function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
   const initial = (user.name.trim()[0] ?? '?').toUpperCase()
+  const pathname = usePathname()
+  // Ponsel: judul halaman duduk sebaris dengan ikon di atas latar; setelah digulir bilah jadi kaca + judul ringkas.
+  const [scrolled, setScrolled] = useState(false)
+  const [title, setTitle] = useState<string | null>(null)
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.topbar')
+    const onScroll = () => {
+      setScrolled(window.scrollY > 4)
+      const h1 = document.querySelector<HTMLElement>('.shell-content h1')
+      const passed = !!h1 && h1.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60)
+      setTitle(passed ? h1!.textContent : null)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [pathname])
   return (
-    <header className="topbar">
+    <header className={`topbar${scrolled ? ' is-scrolled' : ''}${title ? ' show-title' : ''}`}>
       <button className="topbar-burger" type="button" aria-label="Buka menu" onClick={onToggle}><Menu size={20} /></button>
       <AppLogo size={38} className="topbar-logo" />
+      <span className="topbar-title" aria-hidden="true">{title}</span>
       <SearchBox />
       <div className="topbar-actions">
         <NotificationBell />

@@ -1786,3 +1786,44 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .limit-
 @media (max-width: 767.98px) {
   .list-section > .card-filters .btn-secondary { background: var(--kilau), var(--card-glass); border-color: rgba(255, 255, 255, 0.95); }
 }
+
+/* ---------- Ponsel: header ala aplikasi — tanpa bilah logo; judul besar sebaris ikon di atas latar halaman ---------- */
+.topbar-title { display: none; }
+@media (max-width: 767.98px) {
+  .shell-main { background-color: var(--bg-page); background-image: var(--wash); background-attachment: fixed; }
+  .topbar { background: transparent; }
+  .topbar-logo { display: none; }
+  /* Latar kaca muncul hanya setelah digulir. Dipasang di ::before agar backdrop-filter tidak mengurung elemen fixed (lembar cari, notifikasi). */
+  .topbar::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--kilau), rgba(255, 255, 255, 0.72); border-bottom: 1.5px solid rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+    opacity: 0; transition: opacity 0.2s var(--ease);
+  }
+  .topbar.is-scrolled::before { opacity: 1; }
+  .topbar-title {
+    display: block; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font-size: 1.0625rem; font-weight: var(--fw-medium); color: var(--text-heading);
+    opacity: 0; transform: translateY(6px); transition: opacity 0.2s var(--ease), transform 0.25s var(--ease);
+  }
+  .topbar.show-title .topbar-title { opacity: 1; transform: none; }
+
+  /* Konten naik ke bawah header transparan: baris pertama halaman = baris header. */
+  .shell-scroll { margin-top: calc(-1 * var(--topbar-h)); padding-top: 0; border-radius: 0; }
+  .page > .page-head:first-child > .min-w-0:first-child {
+    min-height: var(--topbar-h); display: flex; flex-direction: column; justify-content: center; padding-right: 8.75rem;
+  }
+  .page > .page-head:first-child h1 { margin: 0; line-height: 1.2; }
+  /* Beranda: tanggal kecil di baris ikon, sapaan besar di bawahnya selebar layar. */
+  .home > .page-head:first-child > .min-w-0:first-child { display: flex; flex-direction: column-reverse; justify-content: flex-start; min-height: 0; padding-right: 0; }
+  .home .home-date { display: block; height: var(--topbar-h); line-height: var(--topbar-h); margin: 0; padding-right: 8.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-label); }
+  .home .home-agenda { display: none; }
+  .home > .page-head:first-child h1 { font-size: 1.625rem; }
+
+  /* Halaman detail: tombol kembali jadi tombol bulat kaca di baris header (kiri), ikon tetap di kanan. */
+  .page > .back-link:first-child {
+    width: 40px; height: 40px; padding: 0; justify-content: center; margin-top: calc((var(--topbar-h) - 40px) / 2);
+  }
+  .page > .back-link:first-child .back-link-text { display: none; }
+  .page > .back-link:first-child svg { width: 18px; height: 18px; }
+}
