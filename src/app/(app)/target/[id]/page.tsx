@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Archive, BookOpen, Check, CheckSquare, Flag, Gauge, History, Link2, RotateCcw, Trash2, TrendingUp, Trophy } from 'lucide-react'
 import { ActionButton, ConfirmButton } from '@/components/ui/actions'
-import { BackLink, DescCard, Badge, DetailTitle, EmptyState, ProgressBar, SectionHead, tint, InfoList, StatTile } from '@/components/ui/display'
+import { BackLink, DescCard, Badge, DetailTitle, EmptyState, ProgressBar, ProgressRing, SectionHead, tint, InfoList, StatTile } from '@/components/ui/display'
 import { NewJournalButton } from '../../jurnal/JournalForm'
 import { AllocationButton } from '../../keuangan/FinanceForms'
 import { deleteAllocation } from '../../keuangan/actions'
@@ -112,7 +112,18 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
         <section className="card panel" aria-labelledby="prog-title">
           <SectionHead id="prog-title" icon={<Gauge size={18} />} title="Perkembangan" desc={PROGRESS_SOURCE[goal.progress_source]!.hint} />
           <div className="card-body flex flex-col gap-5">
-            <div>
+            {/* Ponsel: cincin progres besar di samping angka utama (gaya aplikasi). */}
+            <div className="goal-hero mobile-only">
+              <ProgressRing percent={goal.percent} size={84} stroke={8} label={`Progres target ${formatNumber(goal.percent)}%`}>
+                <span className="goal-hero-pct">{formatNumber(goal.percent)}%</span>
+              </ProgressRing>
+              <div className="min-w-0">
+                <span className="goal-hero-now">{n.current}</span>
+                {!binary && <span className="item-sub block">dari {n.target}</span>}
+                {!binary && <span className="item-sub block">Sisa {n.remaining}</span>}
+              </div>
+            </div>
+            <div className="goal-bar-block">
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
                 <span className="kpi-value text-[2.25rem]">{formatNumber(goal.percent)}%</span>
                 <span className="item-sub">{n.summary}</span>

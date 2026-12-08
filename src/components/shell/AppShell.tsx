@@ -87,6 +87,9 @@ function Sidebar({ open, onClose, pathname }: { open: boolean; onClose: () => vo
   )
 }
 
+/** Halaman detail (mis. /tugas/<id>): di ponsel bilah atas jadi app bar detail — kembali + aksi, tanpa cari/notifikasi/akun. */
+const DETAIL_RE = /^\/(tugas|target|proyek|belajar|jurnal)\/[^/]+$/
+
 function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
   const initial = (user.name.trim()[0] ?? '?').toUpperCase()
   const pathname = usePathname()
@@ -147,7 +150,7 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
     }
   }, [pathname])
   return (
-    <header className={`topbar${scrolled ? ' is-scrolled' : ''}${title ? ' show-title' : ''}`}>
+    <header className={`topbar${scrolled ? ' is-scrolled' : ''}${title ? ' show-title' : ''}${DETAIL_RE.test(pathname) ? ' is-detail' : ''}`}>
       <button className="topbar-burger" type="button" aria-label="Buka menu" onClick={onToggle}><Menu size={20} /></button>
       <AppLogo size={38} className="topbar-logo" />
       {back && <Link href={back} className="topbar-back" aria-label="Kembali"><ArrowLeft size={18} /></Link>}
