@@ -36,7 +36,12 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
   const nowIso = new Date().toISOString()
 
   const monthR = monthRange(today.slice(0, 7))
-  const [doneRes, sessRes, journRes, goalsRes, agendaRes, statusRes, recentSess, recentJ, recentT, subjectsRes, badgeDefs, badgeEarned, progress, accounts, monthTx] = await Promise.all([
+  const dayAfterIso = startOfDayIso(addDays(today, 2), tz)
+  // Tren keuangan butuh daftar rekening: dirantai langsung ke loadAccounts agar tetap berjalan paralel dengan
+  // query lain (bukan menunggu semuanya selesai dulu).
+  const accountsP = loadAccounts(supabase)
+  const finP = accountsP.then((a) => (a.length ? loadFinanceTrends(supabase, a, today.slice(0, 7), today) : null))
+  const [doneRes, sessRes, journRes, goalsRes, agendaRes, statusRes, recentSess, recentJ, recentT, subjectsRes, badgeDefs, badgeEarned, progress, accounts, monthTx, fin, tomorrowRes] = await Promise.all([
     supabase.from('tasks').select('completed_at').gte('completed_at', fromIso),
     supabase.from('learning_sessions').select('session_date, duration_minutes').gte('session_date', from),
     supabase.from('journal_entries').select('entry_date').gte('entry_date', from),
@@ -53,13 +58,17 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
     supabase.from('achievements').select('id, code, name, description, icon'),
     supabase.from('user_achievements').select('achievement_id, earned_at').order('earned_at', { ascending: false }),
     loadProgress(supabase),
-    loadAccounts(supabase),
+    accountsP,
     supabase.from('transactions').select('type, amount').gte('occurred_on', monthR.from).lt('occurred_on', monthR.to).in('type', ['pemasukan', 'pengeluaran']).limit(5000),
+    finP,
+    // Ringkasan dasar kartu: jumlah agenda besok.
+    supabase.from('tasks').select('id', { count: 'exact', head: true })
+      .in('status', [...OPEN_STATUSES])
+      .or(`and(kind.eq.tugas,due_at.gte.${tomorrowIso},due_at.lt.${dayAfterIso}),and(kind.eq.kegiatan,start_at.gte.${tomorrowIso},start_at.lt.${dayAfterIso})`),
   ])
   // BR-04: ringkasan keuangan bulan berjalan (transfer tidak dihitung).
   const flow = sumFlow((monthTx.data ?? []) as Transaction[])
   const totalBalance = accounts.reduce((n, a) => n + a.balance, 0)
-  const fin = accounts.length ? await loadFinanceTrends(supabase, accounts, today.slice(0, 7), today) : null
 
   // ----- KPI: 7 hari terakhir vs 7 hari sebelumnya -----
   const week = dayRange(addDays(today, -6), today)
@@ -106,10 +115,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
   // ----- Agenda hari ini -----
   const agenda = (agendaRes.data ?? []) as Task[]
   // Ringkasan dasar kartu: agenda besok & target dengan tenggat terdekat.
-  const dayAfterIso = startOfDayIso(addDays(today, 2), tz)
-  const { count: tomorrowCount } = await supabase.from('tasks').select('id', { count: 'exact', head: true })
-    .in('status', [...OPEN_STATUSES])
-    .or(`and(kind.eq.tugas,due_at.gte.${tomorrowIso},due_at.lt.${dayAfterIso}),and(kind.eq.kegiatan,start_at.gte.${tomorrowIso},start_at.lt.${dayAfterIso})`)
+  const tomorrowCount = tomorrowRes.count
   const nearestGoal = goals.filter((g) => g.due_date).sort((a, b) => a.due_date!.localeCompare(b.due_date!))[0]
   const overdueCount = agenda.filter((t) => t.kind === 'tugas' && t.due_at && t.due_at < startOfDayIso(today, tz)).length
 

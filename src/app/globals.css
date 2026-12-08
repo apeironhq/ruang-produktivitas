@@ -224,9 +224,8 @@
   .card {
     min-width: 0; border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: var(--r-card); box-shadow: none;
     background: var(--kilau), var(--card-glass);
-    -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
   }
-  /* backdrop-filter membuat tiap kartu jadi stacking context: kartu yang sedang dipakai (menu/popover terbuka) dinaikkan. */
+  /* Kartu yang sedang dipakai (menu/popover terbuka) dinaikkan di atas kartu berikutnya. */
   .card:focus-within, .card:has([aria-expanded='true']) { position: relative; z-index: 6; }
   .card .card { background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.95); border-radius: 16px; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .card-header {
@@ -1720,7 +1719,6 @@ a.month-nav-label { min-width: 0; }
   .speed-dial-items > .btn {
     height: 48px; padding: 0 1.15rem; border-radius: 999px; font-size: var(--fs-label); gap: 0.55rem;
     background: var(--kilau), rgba(255, 255, 255, 0.82); border: 1.5px solid rgba(255, 255, 255, 0.95); color: var(--text-heading);
-    -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
     opacity: 0; visibility: hidden; transform: translateY(14px) scale(0.92); transform-origin: right center;
     transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s linear 0.18s;
   }
@@ -2128,7 +2126,6 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 243, 247, 0.82) 100%);
     border: 1px solid rgba(18, 121, 154, 0.16); color: var(--text-heading);
     box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(2, 48, 71, 0.05);
-    -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
   }
   :is(.card, .modal) .btn-secondary:hover:not(:disabled), :is(.card, .modal) .btn-secondary:active:not(:disabled) { background: linear-gradient(180deg, #fff 0%, rgba(222, 238, 244, 0.9) 100%); border-color: rgba(18, 121, 154, 0.26); }
 
@@ -2180,7 +2177,8 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
 }
 
 /* ---- Ponsel: SATU resep kaca (sama dengan kartu & strip tanggal) untuk semua kontrol kecil ----
-   Kaca putih tembus pandang + kilau di atas + tepi putih 1,5px + blur. Di atas latar halaman tanpa bayangan;
+   Kaca putih tembus pandang + kilau di atas + tepi putih 1,5px (tanpa backdrop-filter: di atas wash/kartu blur tak
+   terlihat tapi membuat tiap elemen dihitung ulang saat digulir). Di atas latar halaman tanpa bayangan;
    di dalam kartu/modal diberi bayangan netral tipis agar kaca terangkat dari permukaan kartu. */
 :root {
   --glass-chip-bg: var(--kilau), rgba(255, 255, 255, 0.55);
@@ -2192,14 +2190,12 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .topbar .hdr-btn, .topbar .user-btn .avatar, .filter-bar > .filter-toggle, .search > .input[type="search"],
   .app-sections .row-2 .panel-head .select {
     background: var(--glass-chip-bg); border: 1.5px solid var(--glass-chip-edge); box-shadow: none;
-    -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
   }
   /* Di dalam kartu & modal. */
   :is(.card, .modal) .btn-secondary, .modal-close,
   .stat-tile, .card .card:not(.grid-cards > .card):not(.kpi), details.disclosure, .form-more, .tg-linked, .ai-examples li, .dtp-chip, .choice,
   .day-dot-mark {
     background: var(--glass-chip-bg); border: 1.5px solid var(--glass-chip-edge); box-shadow: var(--glass-chip-lift);
-    -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
   }
   :is(.card, .modal) .btn-secondary { color: var(--text-heading); }
   :is(.card, .modal) .btn-secondary.is-danger { color: var(--err); }
@@ -2235,4 +2231,27 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   }
   .ovf-menu .btn, .ovf-menu .btn-secondary { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .ovf-menu .btn:active { background: rgba(18, 121, 154, 0.08) !important; }
+}
+
+/* ---------- Performa ponsel: latar halaman di lapisan tetap tersendiri ----------
+   background-attachment: fixed memaksa seluruh layar dicat ulang di setiap frame gulir. Wash dipindah ke ::before
+   yang position: fixed — dikomposit sekali oleh GPU, tampilannya sama. */
+@media (max-width: 767.98px) {
+  .shell-main { background: none; }
+  .shell-main::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-color: var(--bg-page); background-image: var(--wash);
+  }
+}
+
+/* Ponsel: judul besar memudar mengikuti gulir — dikerjakan mesin animasi peramban (tanpa JS per frame).
+   --title-fade-end = jarak gulir sampai judul tertutup bilah, diukur sekali oleh TopBar. */
+@keyframes title-fade { from { opacity: 1; } to { opacity: 0; } }
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 767.98px) {
+    .shell-content h1 {
+      animation: title-fade linear both; animation-timeline: scroll(root block);
+      animation-range: 0px var(--title-fade-end, 96px);
+    }
+  }
 }

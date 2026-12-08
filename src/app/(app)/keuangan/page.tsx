@@ -28,18 +28,21 @@ export default async function Page({ searchParams }: PageProps<'/keuangan'>) {
   const prevR = monthRange(r.prev)
   const supabase = await createClient()
 
-  const [accounts, categories, txRes, prevRes, budgetRes, recentRes] = await Promise.all([
-    loadAccounts(supabase),
+  // Tren dirantai ke loadAccounts agar berjalan paralel dengan query lain, bukan sesudahnya.
+  const accountsP = loadAccounts(supabase)
+  const finP = accountsP.then((a) => (a.length ? loadFinanceTrends(supabase, a, month, today) : null))
+  const [accounts, categories, txRes, prevRes, budgetRes, recentRes, fin] = await Promise.all([
+    accountsP,
     loadCategories(supabase),
     supabase.from('transactions').select(TX_COLS).gte('occurred_on', r.from).lt('occurred_on', r.to).limit(5000),
     supabase.from('transactions').select('type, amount').gte('occurred_on', prevR.from).lt('occurred_on', prevR.to).in('type', ['pemasukan', 'pengeluaran']).limit(5000),
     supabase.from('budgets').select('id, category_id, month, limit_amount').eq('month', r.from),
     supabase.from('transactions').select(TX_COLS).order('occurred_on', { ascending: false }).order('created_at', { ascending: false }).limit(16),
+    finP,
   ])
   const txs = (txRes.data ?? []) as Transaction[]
   const flow = sumFlow(txs)
   const prev = sumFlow((prevRes.data ?? []) as Transaction[])
-  const fin = accounts.length ? await loadFinanceTrends(supabase, accounts, month, today) : null
   const cmp: [string, string] = ['bulan lalu', 'bulan lalu']
   const totalBalance = accounts.reduce((n, a) => n + a.balance, 0)
   const totalAllocated = accounts.reduce((n, a) => n + a.allocated, 0)

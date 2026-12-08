@@ -96,28 +96,55 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
   const [back, setBack] = useState<string | null>(null)
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>('.topbar')
-    const onScroll = () => {
-      setScrolled(window.scrollY > 4)
-      const h1 = document.querySelector<HTMLElement>('.shell-content h1')
+    const mq = window.matchMedia('(max-width: 767.98px)')
+    // Pudar judul besar dikerjakan CSS (animation-timeline: scroll) bila didukung; JS hanya cadangan.
+    const cssFade = CSS.supports('animation-timeline: scroll()')
+    // Posisi diam judul & tombol kembali diukur sekali (dan saat ukuran berubah), bukan di setiap frame gulir.
+    let h1: HTMLElement | null = null, bl: HTMLAnchorElement | null = null
+    let h1Bottom = 0, blBottom = 0, barH = 60, lastFade = -1
+    const measure = () => {
+      h1 = document.querySelector<HTMLElement>('.shell-content h1')
+      bl = document.querySelector<HTMLAnchorElement>('.page > .back-link:first-child')
+      const y = window.scrollY
+      h1Bottom = h1 ? h1.getBoundingClientRect().bottom + y : 0
+      blBottom = bl ? bl.getBoundingClientRect().bottom + y : 0
+      barH = bar?.offsetHeight ?? 60
+      // Jarak pudar untuk animasi CSS: ditulis sekali per pengukuran, bukan per frame.
+      if (cssFade) document.documentElement.style.setProperty('--title-fade-end', `${Math.max(1, Math.round(h1Bottom - 6))}px`)
+    }
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = window.scrollY
+      setScrolled(y > 4)
       // Judul besar memudar sambil tergulir ke bawah bilah; judul ringkas baru muncul setelah judul besar hilang
       // (tidak ada dua judul bertumpuk). Di layar lebar judul tidak dipudarkan.
       let passed = false
       if (h1) {
-        const restBottom = h1.getBoundingClientRect().bottom + window.scrollY
-        const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, restBottom - 6)))
-        const mobile = window.matchMedia('(max-width: 767.98px)').matches
-        // Lewat variabel CSS di <html> (bukan style elemen milik React) agar tidak bentrok saat hidrasi.
-        document.documentElement.style.setProperty('--title-fade', mobile ? String(1 - p) : '1')
-        passed = mobile ? p >= 1 : h1.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60)
+        const mobile = mq.matches
+        const p = Math.min(1, Math.max(0, y / Math.max(1, h1Bottom - 6)))
+        if (!cssFade) {
+          // Cadangan: variabel di <html> (bukan style elemen milik React), ditulis hanya bila nilainya berubah.
+          const f = mobile ? Math.round((1 - p) * 50) / 50 : 1
+          if (f !== lastFade) { lastFade = f; document.documentElement.style.setProperty('--title-fade', String(f)) }
+        }
+        passed = mobile ? p >= 1 : h1Bottom - y < barH
       }
       setTitle(passed ? h1!.textContent : null)
       // Halaman detail: tombol kembali ikut menempel di bilah setelah tombol aslinya tergulir keluar.
-      const bl = document.querySelector<HTMLAnchorElement>('.page > .back-link:first-child')
-      setBack(bl && bl.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60) ? bl.getAttribute('href') : null)
+      setBack(bl && blBottom - y < barH ? bl.getAttribute('href') : null)
     }
-    onScroll()
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+    const onResize = () => { measure(); onScroll() }
+    measure(); update()
+    // Konten halaman bisa selesai dimuat (streaming) setelah efek ini: ukur ulang sekali lagi.
+    const late = window.setTimeout(onResize, 600)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize)
+      window.clearTimeout(late); if (raf) cancelAnimationFrame(raf)
+    }
   }, [pathname])
   return (
     <header className={`topbar${scrolled ? ' is-scrolled' : ''}${title ? ' show-title' : ''}`}>
@@ -215,7 +242,10 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
   const [hidden, setHidden] = useState(false)
   useEffect(() => {
     let last = window.scrollY
-    const onScroll = () => {
+    let raf = 0
+    // Paling banyak sekali per frame, bukan di setiap event gulir.
+    const update = () => {
+      raf = 0
       const y = window.scrollY
       const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 8
       if (y < 80 || atEnd) setHidden(false)
@@ -223,8 +253,9 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
       else if (y < last - 6) setHidden(false)
       last = y
     }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => { window.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf) }
   }, [])
 
   return (
