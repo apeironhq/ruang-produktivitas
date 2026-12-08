@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react'
-import { Badge, EmptyState, KpiCard, PageHead, ProgressBar, SectionHead } from '@/components/ui/display'
+import { Badge, EmptyState, KpiCard, PageHead, ProgressBar, ProgressRing, SectionHead } from '@/components/ui/display'
 import { addDays, dayRange, todayIn } from '@/lib/dates'
 import { formatDay, formatDuration, formatNumber } from '@/lib/format'
 import { SUBJECT_STATUS } from '@/lib/labels'
@@ -95,7 +95,7 @@ export default async function Page({ searchParams }: PageProps<'/belajar'>) {
             const src = sources.filter((x) => x.subject_id === s.id)
             const st = SUBJECT_STATUS[s.status]!
             return (
-              <Link key={s.id} href={`/belajar/${s.id}`} className="card kpi clickable">
+              <Link key={s.id} href={`/belajar/${s.id}`} className="card kpi clickable has-ring">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="truncate">{s.title}</h3>
@@ -103,7 +103,8 @@ export default async function Page({ searchParams }: PageProps<'/belajar'>) {
                   </div>
                   <Badge tone={st.tone}>{st.label}</Badge>
                 </div>
-                <div>
+                <span className="card-ring" aria-hidden="true"><ProgressRing percent={pct} size={60}>{Math.round(pct)}%</ProgressRing></span>
+                <div className="card-progress">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="kpi-value text-[1.5rem]">{Math.round(pct)}%</span>
                     <span className="item-sub">{done} dari {ms.length} modul</span>

@@ -19,6 +19,7 @@ import type { Goal, GoalEvent, Milestone, Task } from '@/lib/types'
 import { deleteContribution, deleteGoal, deleteMilestone, markBinaryDone, setGoalStatus } from '../actions'
 import { goalNumbers } from '../GoalCard'
 import { ContributionButton, EditGoalButton, MilestoneButton, type GoalFormValues } from '../GoalForm'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 
 export const metadata: Metadata = { title: 'Detail target' }
 
@@ -81,18 +82,20 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
       <div className="page-head">
         <DetailTitle title={goal.title} status={st}
           meta={[PROGRESS_SOURCE[goal.progress_source]!.label, goal.category, goal.due_date ? `Tenggat ${formatDay(goal.due_date)}` : null]} />
-        <div className="control-row">
+        <div className="control-row detail-actions">
           {goal.status === 'aktif' && manual && !binary && <ContributionButton goalId={goal.id} metric={goal.metric_type} today={today} direction={goal.direction} />}
           {goal.status === 'aktif' && alokasi && <AllocationButton goalId={goal.id} accounts={activeAccounts} today={today} held={held} />}
           {goal.status === 'aktif' && manual && binary &&<ActionButton action={markBinaryDone.bind(null, goal.id)} className="btn btn-primary"><Check size={16} />Tandai tercapai</ActionButton>}
-          <EditGoalButton initial={initial} />
-          {goal.status === 'arsip' || goal.status === 'tercapai'
-            ? <ActionButton action={setGoalStatus.bind(null, goal.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>
-            : <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
-          {goal.status === 'tercapai' && <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
-          <ConfirmButton action={deleteGoal.bind(null, goal.id)} redirect="/target" title="Hapus target?"
-            message={`"${goal.title}" beserta tahapan dan riwayat kontribusinya akan dihapus. Tugas & bidang belajar yang tertaut tidak ikut terhapus.`}
-            className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus target"><Trash2 size={16} /></ConfirmButton>
+          <OverflowActions>
+            <EditGoalButton initial={initial} />
+            {goal.status === 'arsip' || goal.status === 'tercapai'
+              ? <ActionButton action={setGoalStatus.bind(null, goal.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>
+              : <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
+            {goal.status === 'tercapai' && <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
+            <ConfirmButton action={deleteGoal.bind(null, goal.id)} redirect="/target" title="Hapus target?"
+              message={`"${goal.title}" beserta tahapan dan riwayat kontribusinya akan dihapus. Tugas & bidang belajar yang tertaut tidak ikut terhapus.`}
+              className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus target"><Trash2 size={16} /></ConfirmButton>
+          </OverflowActions>
         </div>
       </div>
 

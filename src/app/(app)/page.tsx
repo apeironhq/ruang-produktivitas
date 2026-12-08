@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AlertCircle, ArrowDownLeft, ArrowUpRight, Award, BookOpen, CalendarClock, CheckCircle2, CheckSquare, Clock, History, LineChart, NotebookPen, PieChart, Target, Wallet } from 'lucide-react'
 import { loadAccounts, loadFinanceTrends, monthRange, sumFlow } from '@/lib/finance'
-import { DonutChart, EmptyState, KpiCard, ProgressBar, tint } from '@/components/ui/display'
+import { DonutChart, EmptyState, KpiCard, ProgressBar, ProgressRing, tint } from '@/components/ui/display'
 import { TrendChart } from '@/components/ui/charts'
 import { ParamSelect } from '@/components/ui/filters'
 import { addDays, dayRange, isoToDay, startOfDayIso, todayIn } from '@/lib/dates'
@@ -13,7 +13,6 @@ import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import type { Goal, Task, Transaction } from '@/lib/types'
 import { str } from '@/lib/url'
 import { BADGE_COLOR, badgeIcon } from '@/lib/badges'
-import { LimitList } from '@/components/ui/LimitList'
 import { BadgeStrip } from './BadgeStrip'
 import { NewGoalButton } from './target/GoalForm'
 import { goalNumbers } from './target/GoalCard'
@@ -129,6 +128,12 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
     return b ? [{ ...b, earned_at: e.earned_at as string }] : []
   })
   const openToday = agenda.length
+  // Ponsel: kartu sorotan "Hari ini" (selesai vs tersisa) & strip tanggal minggu ini.
+  const doneToday = (doneRes.data ?? []).filter((t) => isoToDay(t.completed_at!, tz) === today).length
+  const todayPct = doneToday + openToday ? (doneToday / (doneToday + openToday)) * 100 : 0
+  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7 // 0 = Senin
+  const weekDays = dayRange(addDays(today, -dow), addDays(today, 6 - dow))
+  const DOW = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date()))
   const greet = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam'
 
@@ -145,6 +150,26 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
           <Link href="/pencapaian" className="head-chip accent"><Award size={14} aria-hidden="true" />{earnedBadges.length} lencana</Link>
         </div>
       </div>
+
+      <Link href="/tugas?tab=hari-ini" className="home-hero mobile-only" aria-label={`Hari ini: ${openToday} agenda tersisa, ${doneToday} selesai`}>
+        <span className="min-w-0">
+          <span className="home-hero-label">Hari ini</span>
+          <span className="home-hero-value">{openToday ? `${openToday} agenda` : 'Semua beres'}</span>
+          <span className="home-hero-sub">
+            {overdueCount ? `${overdueCount} terlambat · ` : ''}{doneToday} selesai · besok {tomorrowCount ?? 0}
+          </span>
+        </span>
+        <ProgressRing percent={todayPct} size={68} stroke={6} color="#fff" track="rgba(255, 255, 255, 0.25)" label={`${Math.round(todayPct)}% agenda hari ini selesai`} />
+      </Link>
+
+      <nav className="week-strip mobile-only" aria-label="Minggu ini">
+        {weekDays.map((d, i) => (
+          <Link key={d} href={`/kalender?tgl=${d}`} className={`week-day${d === today ? ' is-today' : ''}`} aria-current={d === today ? 'date' : undefined}>
+            <span className="week-dow">{DOW[i]}</span>
+            <span className="week-num">{Number(d.slice(8))}</span>
+          </Link>
+        ))}
+      </nav>
 
       <div className="kpis kpis-4 kpis-summary">
         <KpiCard label="Tugas selesai" value={kTasks.cur} icon={<CheckSquare size={20} strokeWidth={1.9} />} color={C.blue} href="/tugas?tab=selesai"
@@ -252,6 +277,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
                         <ProgressBar percent={g.percent} label={`Progres ${g.title}`} />
                         <span className="item-sub block truncate">{n.summary}</span>
                       </Link>
+                      <span className="item-ring" aria-hidden="true"><ProgressRing percent={g.percent} size={46} stroke={4.5}>{formatNumber(g.percent)}%</ProgressRing></span>
                     </li>
                   )
                 })}
@@ -272,7 +298,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
           </div>
           <div className="panel-body">
             {activity.length === 0 ? <EmptyState title="Belum ada aktivitas" description="Aktivitas akan muncul di sini." className="fill" /> : (
-              <LimitList>
+              <ul className="items limit-list">
                 {activity.map((a, i) => (
                   <li key={`${a.at}-${i}`} className="item">
                     <span className="act-icon" style={tint(a.color)} aria-hidden="true">{a.icon}</span>
@@ -283,7 +309,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
                     <span className="item-meta">{formatShort(a.at, tz)}</span>
                   </li>
                 ))}
-              </LimitList>
+              </ul>
             )}
           </div>
         </section>

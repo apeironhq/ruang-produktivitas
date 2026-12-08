@@ -14,6 +14,7 @@ import { deleteTask } from '../actions'
 import { EditTaskButton, StatusSelect } from '../TaskForm'
 import { taskFormValues, whenLabel } from '../TaskItems'
 import { AddSubtaskButton, Subtasks } from './Subtasks'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 
 export const metadata: Metadata = { title: 'Detail tugas' }
 
@@ -44,10 +45,12 @@ export default async function Page({ params }: PageProps<'/tugas/[id]'>) {
       <div className="page-head">
         <DetailTitle title={t.title} status={displayStatus(t)}
           meta={[TASK_KIND[t.kind], when ? <span className={when.overdue ? 'overdue' : ''}>{when.text}</span> : null, t.kind === 'tugas' ? `Prioritas ${PRIORITY[t.priority]!.label.toLowerCase()}` : t.location || null, RECURRENCE[t.recurrence]?.short ? `Berulang ${RECURRENCE[t.recurrence]!.short.toLowerCase()}` : null]} />
-        <div className="control-row">
+        <div className="control-row detail-actions">
           <EditTaskButton initial={initial} options={options} />
-          <ConfirmButton action={deleteTask.bind(null, t.id)} redirect="/tugas" title={`Hapus ${TASK_KIND[t.kind]!.toLowerCase()}?`}
-            message={`"${t.title}" beserta subtugasnya akan dihapus permanen.`} className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus"><Trash2 size={16} /></ConfirmButton>
+          <OverflowActions>
+            <ConfirmButton action={deleteTask.bind(null, t.id)} redirect="/tugas" title={`Hapus ${TASK_KIND[t.kind]!.toLowerCase()}?`}
+              message={`"${t.title}" beserta subtugasnya akan dihapus permanen.`} className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus"><Trash2 size={16} /></ConfirmButton>
+          </OverflowActions>
         </div>
       </div>
 

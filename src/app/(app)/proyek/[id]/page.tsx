@@ -16,6 +16,7 @@ import { NewTaskButton } from '../../tugas/TaskForm'
 import { TaskRow, type TaskMeta } from '../../tugas/TaskItems'
 import { deleteProject, setProjectStatus } from '../actions'
 import { AddProjectMilestonesButton, EditProjectButton, ProjectMilestoneRow } from '../ProjectForms'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 
 export const metadata: Metadata = { title: 'Detail proyek' }
 
@@ -67,15 +68,17 @@ export default async function Page({ params }: PageProps<'/proyek/[id]'>) {
             late ? <span className="overdue">Lewat tenggat</span> : null,
             goal ? <Link href={`/target/${goal.id}`} className="inline-flex items-center gap-1"><Target size={13} aria-hidden="true" />{goal.title}</Link> : null,
           ]} />
-        <div className="control-row">
+        <div className="control-row detail-actions">
           {p.status === 'selesai' || p.status === 'arsip'
             ? <ActionButton action={setProjectStatus.bind(null, p.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>
             : <ActionButton action={setProjectStatus.bind(null, p.id, 'selesai')} className="btn btn-primary"><Check size={16} />Tandai selesai</ActionButton>}
-          <EditProjectButton goals={options.goals} initial={{ id: p.id, title: p.title, description: p.description, status: p.status, goal_id: p.goal_id, start_date: p.start_date ?? '', due_date: p.due_date ?? '' }} />
-          {p.status !== 'arsip' && <ActionButton action={setProjectStatus.bind(null, p.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
-          <ConfirmButton action={deleteProject.bind(null, p.id)} redirect="/proyek" title="Hapus proyek?"
-            message={`"${p.title}" beserta tahapannya dihapus. Tugas dan catatan yang tertaut tetap ada, hanya tautannya dilepas.`}
-            className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus proyek"><Trash2 size={16} /></ConfirmButton>
+          <OverflowActions>
+            <EditProjectButton goals={options.goals} initial={{ id: p.id, title: p.title, description: p.description, status: p.status, goal_id: p.goal_id, start_date: p.start_date ?? '', due_date: p.due_date ?? '' }} />
+            {p.status !== 'arsip' && <ActionButton action={setProjectStatus.bind(null, p.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
+            <ConfirmButton action={deleteProject.bind(null, p.id)} redirect="/proyek" title="Hapus proyek?"
+              message={`"${p.title}" beserta tahapannya dihapus. Tugas dan catatan yang tertaut tetap ada, hanya tautannya dilepas.`}
+              className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus proyek"><Trash2 size={16} /></ConfirmButton>
+          </OverflowActions>
         </div>
       </div>
 

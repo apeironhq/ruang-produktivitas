@@ -12,6 +12,7 @@ import type { Module, Option, Session, Source, Subject } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { deleteSession, deleteSource, deleteSubject } from '../actions'
 import { AddModulesButton, EditSessionButton, EditSubjectButton, ModuleList, SessionButton, SourceButton } from '../LearningForms'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 
 export const metadata: Metadata = { title: 'Bidang belajar' }
 
@@ -74,12 +75,14 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
             `${applicable.length} modul`,
             goal ? <Link href={`/target/${goal.id}`} className="inline-flex items-center gap-1"><Target size={13} aria-hidden="true" />{goal.title}</Link> : null,
           ]} />
-        <div className="control-row">
+        <div className="control-row detail-actions">
           <SessionButton subjects={bundle} defaultSubjectId={subject.id} today={today} />
-          <EditSubjectButton initial={{ id: subject.id, title: subject.title, description: subject.description, goal_id: subject.goal_id, status: subject.status }} goals={goalOptions} />
-          <ConfirmButton action={deleteSubject.bind(null, subject.id)} redirect="/belajar" title="Hapus bidang belajar?"
-            message={`"${subject.title}" beserta modul, sumber, dan seluruh riwayat sesinya akan dihapus permanen.`}
-            className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus bidang"><Trash2 size={16} /></ConfirmButton>
+          <OverflowActions>
+            <EditSubjectButton initial={{ id: subject.id, title: subject.title, description: subject.description, goal_id: subject.goal_id, status: subject.status }} goals={goalOptions} />
+            <ConfirmButton action={deleteSubject.bind(null, subject.id)} redirect="/belajar" title="Hapus bidang belajar?"
+              message={`"${subject.title}" beserta modul, sumber, dan seluruh riwayat sesinya akan dihapus permanen.`}
+              className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus bidang"><Trash2 size={16} /></ConfirmButton>
+          </OverflowActions>
         </div>
       </div>
 

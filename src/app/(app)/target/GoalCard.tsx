@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CalendarDays, Trophy } from 'lucide-react'
-import { Badge, ProgressBar } from '@/components/ui/display'
+import { Badge, ProgressBar, ProgressRing } from '@/components/ui/display'
 import { formatDay, formatMetric, formatNumber } from '@/lib/format'
 import { GOAL_STATUS, PROGRESS_SOURCE } from '@/lib/labels'
 import type { GoalWithProgress } from '@/lib/types'
@@ -28,7 +28,7 @@ export function GoalCard({ g }: { g: GoalWithProgress }) {
   const n = goalNumbers(g)
   const st = GOAL_STATUS[g.status]!
   return (
-    <Link href={`/target/${g.id}`} className="card kpi clickable" aria-label={`${g.title}, progres ${formatNumber(g.percent)}%`}>
+    <Link href={`/target/${g.id}`} className="card kpi clickable has-ring" aria-label={`${g.title}, progres ${formatNumber(g.percent)}%`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate">{g.title}</h3>
@@ -36,7 +36,8 @@ export function GoalCard({ g }: { g: GoalWithProgress }) {
         </div>
         {g.status === 'tercapai' ? <Badge tone={st.tone}><Trophy size={12} aria-hidden="true" />{st.label}</Badge> : <Badge tone={st.tone}>{st.label}</Badge>}
       </div>
-      <div>
+      <span className="card-ring" aria-hidden="true"><ProgressRing percent={g.percent} size={60}>{formatNumber(g.percent)}%</ProgressRing></span>
+      <div className="card-progress">
         <div className="flex items-baseline justify-between gap-2">
           <span className="kpi-value text-[1.5rem]">{formatNumber(g.percent)}%</span>
           <span className="item-sub text-right">{n.summary}</span>
