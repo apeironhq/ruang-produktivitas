@@ -2089,6 +2089,8 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .settings-main [id$='-title'] { scroll-margin-top: 84px; }
   /* Riwayat sesi belajar: tanggal & durasi turun ke bawah judul agar judul memakai lebar penuh. */
   .item-row.ses-row { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+  /* Judul transaksi: boleh 2 baris (baru dipotong …) karena kolomnya berbagi tempat dengan nominal & ⋮. */
+  .tx-row .tx-main .item-title.truncate { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.35; }
 }
 @media (max-width: 767.98px) {
   /* Pengaturan: kotak centang jadi sakelar ala Android. */
