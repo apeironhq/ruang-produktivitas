@@ -2,6 +2,7 @@
 
 import { Children, useEffect, useRef, useState } from 'react'
 import { MoreHorizontal } from 'lucide-react'
+import { useBackClose } from './useBackClose'
 
 /**
  * Aksi sekunder halaman detail (Ubah, Arsipkan, Hapus…).
@@ -13,6 +14,7 @@ import { MoreHorizontal } from 'lucide-react'
 export function OverflowActions({ children, label = 'Aksi lainnya', always = false }: { children: React.ReactNode; label?: string; always?: boolean }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
+  useBackClose(open, () => setOpen(false))
 
   useEffect(() => {
     if (!open) return

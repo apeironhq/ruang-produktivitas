@@ -54,7 +54,7 @@ export function GoalFormModal({ open, onClose, initial }: { open: boolean; onClo
               <Field label="Dana awal yang sudah disisihkan" name="start_value" error={errors.start_value} hint="Isi 0 bila mulai dari nol; dana berikutnya lewat tombol Alokasikan dana.">
                 <input id="start_value" name="start_value" inputMode="decimal" className={`input${errClass(errors, 'start_value')}`} defaultValue={groupedDefault(initial.start_value)} onInput={onThousandsInput} />
               </Field>
-              <Field label="Nilai target (Rp)" name="target_value" error={errors.target_value} hint="Boleh pakai titik: 100.000.000">
+              <Field label="Nilai target (Rp)" name="target_value" error={errors.target_value}>
                 <input id="target_value" name="target_value" inputMode="decimal" className={`input${errClass(errors, 'target_value')}`} defaultValue={groupedDefault(initial.target_value)} onInput={onThousandsInput} required />
               </Field>
             </div>
@@ -83,7 +83,7 @@ export function GoalFormModal({ open, onClose, initial }: { open: boolean; onClo
                     <input id="start_value" name="start_value" inputMode="decimal" className={`input${errClass(errors, 'start_value')}`}
                       defaultValue={metric === 'rupiah' ? groupedDefault(initial.start_value) : initial.start_value} onInput={metric === 'rupiah' ? onThousandsInput : undefined} />
                   </Field>
-                  <Field label="Nilai target" name="target_value" error={errors.target_value} hint={metric === 'rupiah' ? 'Boleh pakai titik: 100.000.000' : undefined}>
+                  <Field label="Nilai target" name="target_value" error={errors.target_value}>
                     <input id="target_value" name="target_value" inputMode="decimal" className={`input${errClass(errors, 'target_value')}`}
                       defaultValue={metric === 'rupiah' ? groupedDefault(initial.target_value) : initial.target_value} onInput={metric === 'rupiah' ? onThousandsInput : undefined} required />
                   </Field>

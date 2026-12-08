@@ -3,7 +3,7 @@
 export type Tone = 'tone-neutral' | 'tone-brand' | 'tone-ok' | 'tone-accent' | 'tone-warn' | 'tone-err' | 'tone-info'
 
 export const TASK_STATUS: Record<string, { label: string; tone: Tone }> = {
-  belum: { label: 'Belum Dimulai', tone: 'tone-neutral' },
+  belum: { label: 'Belum dimulai', tone: 'tone-neutral' },
   dikerjakan: { label: 'Dikerjakan', tone: 'tone-info' },
   tertunda: { label: 'Tertunda', tone: 'tone-warn' },
   selesai: { label: 'Selesai', tone: 'tone-ok' },

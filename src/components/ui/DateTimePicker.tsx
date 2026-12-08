@@ -87,6 +87,13 @@ export function DateTimePicker({ id, name, defaultValue = '', defaultTime = '09:
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener(OPEN_EVENT, onOther); el?.removeEventListener('keydown', onKey) }
   }, [open, panelId, draftValue, onChange, name])
 
+  // Panel baru terbuka: gulir seperlunya agar seluruh kalender & tombol Selesai terlihat (tidak terpotong di bawah form).
+  useEffect(() => {
+    if (!open) return
+    const id = requestAnimationFrame(() => root.current?.querySelector('.dtp-panel')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+    return () => cancelAnimationFrame(id)
+  }, [open])
+
   function openPanel() {
     const [d, t] = split(mode, value)
     setDraftDate(d || (defaultDate ?? ''))

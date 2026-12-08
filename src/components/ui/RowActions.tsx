@@ -7,6 +7,7 @@ import { useQuickAdd } from '@/components/shell/QuickAdd'
 import { useToast } from '@/components/ui/Toast'
 import type { ActionState } from '@/lib/action'
 import { isStaleVersion, reloadForNewVersion, STALE_RELOAD_MSG } from '@/lib/version-skew'
+import { useBackClose } from './useBackClose'
 import type { JournalValues } from '@/app/(app)/jurnal/JournalForm'
 import { deleteEntry, setArchived } from '@/app/(app)/jurnal/actions'
 import type { TaskFormValues } from '@/app/(app)/tugas/TaskForm'
@@ -32,6 +33,7 @@ export interface Item { key: string; label: string; icon: React.ReactNode; dange
 export function ActionMenu({ items, label }: { items: Item[]; label: string }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement | null>(null)
+  useBackClose(open, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     const onDown = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }

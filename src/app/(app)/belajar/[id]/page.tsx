@@ -153,7 +153,7 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
                 <div className="flex items-start gap-3">
                   <span className="act-icon" style={tint('var(--c-peach)')} aria-hidden="true"><Clock size={16} /></span>
                   <div className="min-w-0 flex-1">
-                    <div className="item-row">
+                    <div className="item-row ses-row">
                       <span className="item-title">{s.material || 'Sesi belajar'}</span>
                       <span className="item-meta">{formatDay(s.session_date)} · {formatDuration(s.duration_minutes)}</span>
                     </div>
