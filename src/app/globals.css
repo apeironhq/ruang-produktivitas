@@ -1914,6 +1914,7 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   /* Grafik tetap dalam kartu kaca. */
   .app-sections .row-2 > .panel > .panel-body { padding: 1rem; border-radius: 22px; background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); }
   .app-sections .row-2 .panel-head .select { width: auto; }
+  .app-sections .panel-head > :last-child:not(:first-child) { width: auto; margin-left: auto; flex-shrink: 0; }
   /* Daftar: setiap item jadi kartu sendiri. */
   .app-sections .panel-body > .items, .app-sections .row-3 .panel-body > .items:has(> :nth-child(5)) { gap: 0.55rem; border: 0; margin: 0; padding: 0; }
   .app-sections .panel-body > .items > .item {
@@ -2069,3 +2070,43 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .settings-page input[type="checkbox"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .settings-page .set-check { gap: 0.6rem; }
 }
+
+/* ---- Ponsel: tab & pengalih jadi kontrol segmen (satu kapsul kaca, pilihan aktif kapsul putih yang meluncur) ---- */
+@media (max-width: 767.98px) {
+  /* Kapsul: pembungkus TabNav (.tabs-shell) & pengalih kecil (.seg). Warna kaca putih, sama dengan kartu. */
+  .tabs-shell:not(.settings-nav-shell), .seg {
+    display: flex; gap: 0; padding: 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.4); border: 1.5px solid rgba(255, 255, 255, 0.95);
+  }
+  .tabs-shell:not(.settings-nav-shell) { width: 100%; min-width: 0; overflow: hidden; }
+  /* Deretan tab di dalam kapsul: bisa digeser; tepi kiri/kanan memudar hanya bila masih ada tab tersembunyi di sisi itu. */
+  .tabs {
+    flex: 1; min-width: 0; gap: 0; margin: 0 !important; padding: 0 !important; border-radius: 999px; scroll-behavior: smooth;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent 100%);
+  }
+  @supports (animation-timeline: scroll()) {
+    .tabs { animation: tabs-fade linear both; animation-timeline: scroll(self inline); }
+  }
+  .tab:active { transform: scale(0.96); }
+  .tab { transition: color 0.25s var(--ease), transform 0.15s var(--ease); }
+  .seg { display: inline-flex; }
+  .tab, .seg > a, .seg > button { flex: 1 0 auto; justify-content: center; height: 36px; padding: 0 0.8rem; margin: 0 !important; border-radius: 999px; font-size: 0.8125rem; }
+  .tab.active, .tab.is-pressed, .seg > .on { color: var(--text-heading); font-weight: var(--fw-semibold); }
+  .tabs.has-glider .tab:not(.active):hover, .seg > a:hover, .seg > button:hover { background: none; }
+  .tab-glider { background: #fff; border: 0; box-shadow: 0 1px 3px rgba(2, 48, 71, 0.1); }
+  .seg > .on, .seg > .on:hover { background: #fff; box-shadow: 0 1px 3px rgba(2, 48, 71, 0.1); }
+  .tab-count { min-width: 18px; padding: 0 5px; border: 0; background: rgba(2, 48, 71, 0.07); line-height: 16px; }
+  .tabs.has-glider .tab.active .tab-count, .seg > .on .tab-count { background: var(--brand-soft); color: var(--brand-ink); }
+}
+@media (max-width: 767.98px) {
+  /* Tombol Saring: ikon bulat 44px; jumlah saringan aktif jadi lencana kecil di pojok. */
+  .filter-bar > .filter-toggle { position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+  .filter-bar > .filter-toggle .filter-count { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; }
+  .filter-bar > .filter-toggle[aria-expanded="true"] { background: #fff; color: var(--brand-ink); }
+}
+
+@property --fade-left { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fade-right { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes tabs-fade { from { --fade-left: 0px; --fade-right: 24px; } 6% { --fade-left: 24px; } 94% { --fade-right: 24px; } to { --fade-left: 24px; --fade-right: 0px; } }
+.tabs-shell { display: contents; }

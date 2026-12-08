@@ -19,6 +19,11 @@ export function TabNav({ children, className = 'tabs', ...rest }: React.Componen
     p.style.height = `${tab.offsetHeight}px`
     p.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`
     n.classList.add('has-glider')
+    // Tab yang lebih panjang dari layar: geser deretan agar tab aktif ada di tengah (halus saat diketuk).
+    if (n.scrollWidth > n.clientWidth) {
+      const left = Math.max(0, Math.min(tab.offsetLeft - (n.clientWidth - tab.offsetWidth) / 2, n.scrollWidth - n.clientWidth))
+      n.scrollTo({ left, behavior: animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' })
+    }
     n.querySelectorAll('.is-pressed').forEach((el) => el.classList.remove('is-pressed'))
     if (animate) tab.classList.add('is-pressed')
     if (!animate) void p.offsetWidth // terapkan posisi awal tanpa animasi
@@ -31,9 +36,6 @@ export function TabNav({ children, className = 'tabs', ...rest }: React.Componen
   useLayoutEffect(() => {
     const tab = active()
     moveTo(tab, !first.current)
-    if (first.current && tab && nav.current && nav.current.scrollWidth > nav.current.clientWidth) {
-      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    }
     first.current = false
   })
 
@@ -47,7 +49,9 @@ export function TabNav({ children, className = 'tabs', ...rest }: React.Componen
     return () => ro.disconnect()
   }, [])
 
+  // Pembungkus: di ponsel jadi kapsul kaca (latar & tepi), sementara <nav> di dalamnya yang digeser dengan tepi memudar.
   return (
+    <div className={`tabs-shell${className === 'tabs' ? '' : ` ${className}-shell`}`}>
     <nav ref={nav} className={className} {...rest}
       onClick={(e) => {
         const tab = (e.target as HTMLElement).closest<HTMLElement>('.tab, .settings-link')
@@ -57,5 +61,6 @@ export function TabNav({ children, className = 'tabs', ...rest }: React.Componen
       <span ref={pill} className="tab-glider" aria-hidden="true" />
       {children}
     </nav>
+    </div>
   )
 }

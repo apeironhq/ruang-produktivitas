@@ -19,8 +19,8 @@ export function FilterBar({ children }: { children: React.ReactNode }) {
   return (
     <div className={`card-filters filter-bar${open ? ' open' : ''}`}>
       {children}
-      <button type="button" className="btn btn-secondary filter-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <SlidersHorizontal size={16} aria-hidden="true" />Saring{active > 0 && <span className="filter-count">{active}</span>}
+      <button type="button" className="btn btn-secondary filter-toggle" aria-expanded={open} aria-label={active > 0 ? `Saring (${active} aktif)` : 'Saring'} onClick={() => setOpen((o) => !o)}>
+        <SlidersHorizontal size={18} aria-hidden="true" />{active > 0 && <span className="filter-count" aria-hidden="true">{active}</span>}
       </button>
     </div>
   )
