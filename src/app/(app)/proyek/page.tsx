@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: PageProps<'/proyek'>) {
 
       <TabNav aria-label="Saring proyek">
         {TABS.map((t) => (
-          <Link key={t.key} href={hrefWith('/proyek', sp, { tab: t.key || null })} className={`tab${tab.key === t.key ? ' active' : ''}`} aria-current={tab.key === t.key ? 'page' : undefined}>
+          <Link prefetch key={t.key} href={hrefWith('/proyek', sp, { tab: t.key || null })} className={`tab${tab.key === t.key ? ' active' : ''}`} aria-current={tab.key === t.key ? 'page' : undefined}>
             {t.label}<span className="tab-count">{counts[t.key]}</span>
           </Link>
         ))}

@@ -46,8 +46,8 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/rekeni
         <SectionHead id="acc-title" icon={<Landmark size={18} />} title={showArchived ? 'Rekening diarsipkan' : 'Rekening & dompet'}
           desc={showArchived ? 'Tidak tampil di pilihan transaksi; riwayatnya tetap utuh' : `Total saldo ${formatRupiah(total)}${allocated ? ` · ${formatRupiah(allocated)} dialokasikan ke target` : ''}`}>
           <div className="seg" role="group" aria-label="Saring rekening">
-            <Link href={hrefWith('/keuangan/rekening', sp, { arsip: null })} className={!showArchived ? 'on' : ''} aria-current={!showArchived ? 'page' : undefined}>Aktif<span className="tab-count">{active.length}</span></Link>
-            <Link href={hrefWith('/keuangan/rekening', sp, { arsip: '1' })} className={showArchived ? 'on' : ''} aria-current={showArchived ? 'page' : undefined}>Diarsipkan<span className="tab-count">{all.length - active.length}</span></Link>
+            <Link prefetch href={hrefWith('/keuangan/rekening', sp, { arsip: null })} className={!showArchived ? 'on' : ''} aria-current={!showArchived ? 'page' : undefined}>Aktif<span className="tab-count">{active.length}</span></Link>
+            <Link prefetch href={hrefWith('/keuangan/rekening', sp, { arsip: '1' })} className={showArchived ? 'on' : ''} aria-current={showArchived ? 'page' : undefined}>Diarsipkan<span className="tab-count">{all.length - active.length}</span></Link>
           </div>
         </SectionHead>
         {shown.length === 0 ? (

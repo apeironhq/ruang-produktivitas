@@ -114,8 +114,8 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
             <MonthPicker label={title} month={month} today={today} week={week} />
             <div className="control-row">
               <div className="seg" role="group" aria-label="Tampilan kalender">
-                <Link href={`/kalender?bulan=${month}&tgl=${sel}`} scroll={false} className={week ? '' : 'on'} aria-current={week ? undefined : 'page'}><CalendarDays size={15} />Bulan</Link>
-                <Link href={`/kalender?tampilan=minggu&tgl=${sel}`} scroll={false} className={week ? 'on' : ''} aria-current={week ? 'page' : undefined}><CalendarRange size={15} />Minggu</Link>
+                <Link prefetch href={`/kalender?bulan=${month}&tgl=${sel}`} scroll={false} className={week ? '' : 'on'} aria-current={week ? undefined : 'page'}><CalendarDays size={15} />Bulan</Link>
+                <Link prefetch href={`/kalender?tampilan=minggu&tgl=${sel}`} scroll={false} className={week ? 'on' : ''} aria-current={week ? 'page' : undefined}><CalendarRange size={15} />Minggu</Link>
               </div>
               <div className="month-nav">
                 <Link href={prevHref} scroll={false} className="month-nav-btn" aria-label={week ? 'Minggu sebelumnya' : 'Bulan sebelumnya'}><ChevronLeft size={16} /></Link>

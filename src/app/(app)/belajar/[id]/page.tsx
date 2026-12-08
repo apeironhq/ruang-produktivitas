@@ -143,7 +143,7 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
         <SectionHead id="ses-title" icon={<Clock size={18} />} title="Riwayat sesi"
           desc={`${formatDuration(rangeMinutes)} dalam ${sessions.length} sesi · ${range.days ? `${range.days} hari terakhir` : 'sejak awal'}`}>
           <div className="seg" role="group" aria-label="Rentang waktu">
-            {RANGES.map((r) => <Link key={r.key} href={hrefWith(`/belajar/${id}`, sp, { rentang: r.key || null })} className={range.key === r.key ? 'on' : ''} scroll={false}>{r.label}</Link>)}
+            {RANGES.map((r) => <Link prefetch key={r.key} href={hrefWith(`/belajar/${id}`, sp, { rentang: r.key || null })} className={range.key === r.key ? 'on' : ''} scroll={false}>{r.label}</Link>)}
           </div>
         </SectionHead>
         {sessions.length === 0 ? <EmptyState icon={<Clock size={20} strokeWidth={1.75} />} title="Belum ada sesi di rentang ini" description="Catat sesi belajar untuk membangun riwayat." /> : (

@@ -81,7 +81,7 @@ export default async function Page({ searchParams }: PageProps<'/pencapaian'>) {
         description={`Statistik ${formatDay(curFrom)} – ${formatDay(today)} dibanding ${period.days} hari sebelumnya, lencana, dan riwayat target.`}
         actions={
           <div className="seg" role="group" aria-label="Periode statistik">
-            {PERIODS.map((p) => <Link key={p.key} href={hrefWith('/pencapaian', sp, { periode: p.key === '7' ? null : p.key })} className={period.key === p.key ? 'on' : ''} scroll={false}>{p.days} hari</Link>)}
+            {PERIODS.map((p) => <Link prefetch key={p.key} href={hrefWith('/pencapaian', sp, { periode: p.key === '7' ? null : p.key })} className={period.key === p.key ? 'on' : ''} scroll={false}>{p.days} hari</Link>)}
           </div>
         } />
 

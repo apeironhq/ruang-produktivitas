@@ -67,12 +67,12 @@ export default async function Page({ searchParams }: PageProps<'/jurnal'>) {
         actions={<NewJournalButton today={today} goals={options.goals} subjects={options.subjects} projects={options.projects} preset={kind ? { kind: kind as JournalEntry['kind'] } : undefined} />} />
 
       <TabNav aria-label="Jenis catatan">
-        <Link href={hrefWith('/jurnal', sp, { jenis: null, arsip: null, hal: null })} className={`tab${!kind && !archived ? ' active' : ''}`} aria-current={!kind && !archived ? 'page' : undefined}>Semua</Link>
+        <Link prefetch href={hrefWith('/jurnal', sp, { jenis: null, arsip: null, hal: null })} className={`tab${!kind && !archived ? ' active' : ''}`} aria-current={!kind && !archived ? 'page' : undefined}>Semua</Link>
         {Object.entries(JOURNAL_KIND).map(([k, v]) => (
-          <Link key={k} href={hrefWith('/jurnal', sp, { jenis: k, arsip: null, hal: null })} className={`tab${kind === k && !archived ? ' active' : ''}`} aria-current={kind === k && !archived ? 'page' : undefined}>{v.label}</Link>
+          <Link prefetch key={k} href={hrefWith('/jurnal', sp, { jenis: k, arsip: null, hal: null })} className={`tab${kind === k && !archived ? ' active' : ''}`} aria-current={kind === k && !archived ? 'page' : undefined}>{v.label}</Link>
         ))}
         {/* Arsip di ujung: semua catatan yang diarsipkan berkumpul di sini */}
-        <Link href={hrefWith('/jurnal', sp, { arsip: '1', jenis: null, hal: null })} className={`tab tab-end${archived ? ' active' : ''}`} aria-current={archived ? 'page' : undefined}>
+        <Link prefetch href={hrefWith('/jurnal', sp, { arsip: '1', jenis: null, hal: null })} className={`tab tab-end${archived ? ' active' : ''}`} aria-current={archived ? 'page' : undefined}>
           <Archive size={15} aria-hidden="true" />Arsip{(archivedCount ?? 0) > 0 && <span className="tab-count">{formatNumber(archivedCount ?? 0)}</span>}
         </Link>
       </TabNav>

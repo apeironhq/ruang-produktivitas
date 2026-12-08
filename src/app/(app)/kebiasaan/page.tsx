@@ -63,8 +63,8 @@ export default async function Page({ searchParams }: PageProps<'/kebiasaan'>) {
       </div>
 
       <TabNav aria-label="Saring kebiasaan">
-        <Link href={hrefWith('/kebiasaan', sp, { arsip: null })} className={`tab${!showArchived ? ' active' : ''}`}>Aktif<span className="tab-count">{active.length}</span></Link>
-        <Link href={hrefWith('/kebiasaan', sp, { arsip: '1' })} className={`tab${showArchived ? ' active' : ''}`}>Diarsipkan<span className="tab-count">{all.length - active.length}</span></Link>
+        <Link prefetch href={hrefWith('/kebiasaan', sp, { arsip: null })} className={`tab${!showArchived ? ' active' : ''}`}>Aktif<span className="tab-count">{active.length}</span></Link>
+        <Link prefetch href={hrefWith('/kebiasaan', sp, { arsip: '1' })} className={`tab${showArchived ? ' active' : ''}`}>Diarsipkan<span className="tab-count">{all.length - active.length}</span></Link>
       </TabNav>
 
       <section className="card list-section" aria-labelledby="habit-title">

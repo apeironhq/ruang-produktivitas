@@ -1,10 +1,22 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
 const noopSubscribe = () => () => {}
+
+// Ponsel: titik ketukan terakhir — form "meluncur keluar" dari tombol yang diketuk (ala membuka aplikasi di macOS)
+// dan kembali mengecil ke sana saat ditutup.
+let lastTap: { x: number; y: number; t: number } | null = null
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', (e) => { lastTap = { x: e.clientX, y: e.clientY, t: Date.now() } }, { capture: true, passive: true })
+}
+const animated = () => typeof window !== 'undefined'
+  && window.matchMedia('(max-width: 767.98px)').matches
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+type Snap = Pick<ModalProps, 'title' | 'subtitle' | 'children' | 'footer' | 'as'>
 
 export interface ModalProps {
   open: boolean
@@ -31,6 +43,43 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
   const closableRef = useRef(closable)
   useEffect(() => { closeRef.current = onClose; closableRef.current = closable })
 
+  // Tetap tampil sebentar setelah ditutup untuk animasi keluar (ponsel); isi terakhir disimpan
+  // supaya tidak kosong ketika induknya sudah mengosongkan data (mis. item yang diedit = null).
+  const [shown, setShown] = useState(open)
+  const [closing, setClosing] = useState(false)
+  const [prevOpen, setPrevOpen] = useState(open)
+  const [kept, setKept] = useState<Snap | null>(null)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) { setShown(true); setClosing(false) }
+    else if (shown) { if (animated()) setClosing(true); else setShown(false) }
+  }
+  if (open && animated() && (!kept || kept.children !== children || kept.title !== title || kept.subtitle !== subtitle || kept.footer !== footer || kept.as !== as)) {
+    setKept({ title, subtitle, children, footer, as })
+  }
+  const v: Snap = !open && closing && kept ? kept : { title, subtitle, children, footer, as }
+
+  // Saat dibuka: hitung jarak dari titik ketukan ke tengah lembar, lalu mainkan animasi peluncuran.
+  useLayoutEffect(() => {
+    const d = dialog.current
+    if (!open || !d || !animated()) return
+    const r = d.getBoundingClientRect()
+    const tap = lastTap && Date.now() - lastTap.t < 1200 ? lastTap : null
+    const ox = tap ? tap.x - (r.left + r.width / 2) : 0
+    const oy = tap ? tap.y - (r.top + r.height / 2) : r.height * 0.4
+    d.style.setProperty('--ox', `${Math.round(ox)}px`)
+    d.style.setProperty('--oy', `${Math.round(oy)}px`)
+    d.classList.remove('modal-leave')
+    d.classList.add('modal-launch')
+  }, [open, mounted])
+
+  // Cadangan bila animationend tidak datang (mis. tab di latar belakang).
+  useEffect(() => {
+    if (!closing) return
+    const t = setTimeout(() => { setShown(false); setClosing(false); setKept(null) }, 700)
+    return () => clearTimeout(t)
+  }, [closing])
+
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement as HTMLElement | null
@@ -47,25 +96,30 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
     }
   }, [open])
 
-  if (!open || !mounted) return null
+  if (!shown || !mounted) return null
   const inner = (
     <>
-      <div className="modal-body">{children}</div>
-      {footer && <footer className="modal-foot">{footer}</footer>}
+      <div className="modal-body">{v.children}</div>
+      {v.footer && <footer className="modal-foot">{v.footer}</footer>}
     </>
   )
   return createPortal(
-    <div className="modal-root" onMouseDown={(e) => { if (e.target === e.currentTarget && closable) onClose() }}>
-      <div ref={dialog} className={`modal modal-${size}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className={`modal-root${closing ? ' is-closing' : ''}`} onMouseDown={(e) => { if (e.target === e.currentTarget && closable && !closing) onClose() }}>
+      <div ref={dialog} className={`modal modal-${size}${closing ? ' modal-leave' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId}
+        onAnimationEnd={(e) => {
+          if (e.target !== e.currentTarget) return
+          e.currentTarget.classList.remove('modal-launch')
+          if (closing) { setShown(false); setClosing(false); setKept(null) }
+        }}>
         <header className="modal-head">
           {icon && <span className={`modal-icon${tone === 'danger' ? ' danger' : ''}`} aria-hidden="true">{icon}</span>}
           <div className="min-w-0 flex-1">
-            <h2 id={titleId}>{title}</h2>
-            {subtitle && <p className="text-caption mt-0.5">{subtitle}</p>}
+            <h2 id={titleId}>{v.title}</h2>
+            {v.subtitle && <p className="text-caption mt-0.5">{v.subtitle}</p>}
           </div>
           {closable && <button className="modal-close" type="button" aria-label="Tutup" onClick={onClose}><X size={18} /></button>}
         </header>
-        {as ? as(inner) : inner}
+        {v.as ? v.as(inner) : inner}
       </div>
     </div>,
     document.body,

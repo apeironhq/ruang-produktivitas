@@ -105,7 +105,7 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
       {view === 'daftar' && (
         <TabNav aria-label="Saring status">
           {TABS.map((t) => (
-            <Link key={t.key} href={hrefWith('/tugas', sp, { tab: t.key || null })} className={`tab${tab === t.key ? ' active' : ''}`} aria-current={tab === t.key ? 'page' : undefined}>
+            <Link prefetch key={t.key} href={hrefWith('/tugas', sp, { tab: t.key || null })} className={`tab${tab === t.key ? ' active' : ''}`} aria-current={tab === t.key ? 'page' : undefined}>
               {t.label}{counts[t.key] != null && <span className="tab-count">{formatNumber(counts[t.key])}</span>}
             </Link>
           ))}
@@ -116,8 +116,8 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
         <SectionHead quiet id="task-title" icon={<CheckSquare size={18} />} title={view === 'papan' ? 'Papan tugas' : 'Daftar tugas & kegiatan'}
           desc={view === 'papan' ? 'Tugas dikelompokkan menurut status' : 'Centang lingkaran untuk menandai tugas selesai'}>
           <div className="seg" role="group" aria-label="Tampilan">
-            <Link href={hrefWith('/tugas', sp, { tampilan: null })} className={view === 'daftar' ? 'on' : ''} aria-current={view === 'daftar' ? 'page' : undefined}><List size={15} />Daftar</Link>
-            <Link href={hrefWith('/tugas', sp, { tampilan: 'papan', tab: null, jenis: null })} className={view === 'papan' ? 'on' : ''} aria-current={view === 'papan' ? 'page' : undefined}><Columns3 size={15} />Papan</Link>
+            <Link prefetch href={hrefWith('/tugas', sp, { tampilan: null })} className={view === 'daftar' ? 'on' : ''} aria-current={view === 'daftar' ? 'page' : undefined}><List size={15} />Daftar</Link>
+            <Link prefetch href={hrefWith('/tugas', sp, { tampilan: 'papan', tab: null, jenis: null })} className={view === 'papan' ? 'on' : ''} aria-current={view === 'papan' ? 'page' : undefined}><Columns3 size={15} />Papan</Link>
           </div>
         </SectionHead>
         <FilterBar>

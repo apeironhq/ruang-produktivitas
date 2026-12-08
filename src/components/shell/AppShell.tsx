@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ArrowLeft, ChevronDown, ChevronRight, LayoutGrid, LogOut, Menu, Settings, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useRef, useState } from 'react'
 import { signOut } from '@/app/auth-actions'
 import { AppLogo, APP_NAME, APP_TAGLINE } from './AppLogo'
 import { NotificationBell, SearchBox } from './HeaderTools'
+import { NavPending } from './NavPending'
 import { QuickAddProvider } from './QuickAdd'
 import { ALL_ITEMS, BOTTOM_ITEMS, NAV_GROUPS, isActivePath } from './nav'
 
@@ -26,6 +27,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   return (
     <QuickAddProvider>
     <div className="shell has-bnav">
+      <Suspense fallback={null}><NavPending /></Suspense>
       <a href="#konten" className="skip-link">Lewati ke konten</a>
       <Sidebar open={open} onClose={() => setOpen(false)} pathname={pathname} />
       <div className="shell-main">
