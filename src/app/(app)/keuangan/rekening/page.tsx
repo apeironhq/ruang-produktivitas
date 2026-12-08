@@ -12,6 +12,7 @@ import { hrefWith, str } from '@/lib/url'
 import { deleteAccount, setAccountArchived } from '../actions'
 import { AccountButton, TransactionButton } from '../FinanceForms'
 import { FinanceTabs } from '../FinanceNav'
+import { SpeedDial } from '@/components/ui/SpeedDial'
 
 export const metadata: Metadata = { title: 'Rekening' }
 
@@ -34,10 +35,10 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/rekeni
   return (
     <div className="page">
       <PageHead title="Keuangan" description="Rekening, pemasukan, pengeluaran, transfer, dan anggaran — saldo dihitung dari transaksi."
-        actions={<>
+        actions={<SpeedDial>
           {active.length >= 2 && <TransactionButton accounts={active} categories={categories} today={today} kind="transfer" label="Transfer" className="btn btn-secondary" />}
           <AccountButton />
-        </>} />
+        </SpeedDial>} />
       <FinanceTabs />
 
       <section className="card" aria-labelledby="acc-title">

@@ -10,6 +10,7 @@ import type { Module, Option, Session, Source, Subject } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
 import { NewSubjectButton, SessionButton, type SubjectBundle } from './LearningForms'
 import { TabNav } from '@/components/ui/TabNav'
+import { SpeedDial } from '@/components/ui/SpeedDial'
 
 export const metadata: Metadata = { title: 'Ruang Belajar' }
 
@@ -62,7 +63,7 @@ export default async function Page({ searchParams }: PageProps<'/belajar'>) {
   return (
     <div className="page list-page">
       <PageHead title="Ruang Belajar" description="Bidang belajar, sumber, modul, dan riwayat sesi — semua progres dihitung dari data."
-        actions={<><NewSubjectButton goals={goals} className="btn btn-secondary" /><SessionButton subjects={bundles} today={today} /></>} />
+        actions={<SpeedDial><NewSubjectButton goals={goals} className="btn btn-secondary" /><SessionButton subjects={bundles} today={today} /></SpeedDial>} />
 
       <div className="kpis kpis-4 kpis-summary">
         <KpiCard label="Bidang aktif" value={subjects.filter((s) => s.status === 'aktif').length} icon={<BookOpen size={20} strokeWidth={1.9} />} color="var(--c-blue)" caption={`${subjects.filter((s) => s.status === 'selesai').length} dari ${subjects.filter((s) => s.status !== 'arsip').length} bidang selesai`}

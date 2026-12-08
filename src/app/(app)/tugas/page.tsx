@@ -15,6 +15,7 @@ import { hrefWith, str } from '@/lib/url'
 import { NewTaskButton } from './TaskForm'
 import { TaskCard, TaskRow, type TaskMeta } from './TaskItems'
 import { TabNav } from '@/components/ui/TabNav'
+import { SpeedDial } from '@/components/ui/SpeedDial'
 
 export const metadata: Metadata = { title: 'Tugas & Kegiatan' }
 
@@ -93,10 +94,10 @@ export default async function Page({ searchParams }: PageProps<'/tugas'>) {
     <div className="page">
       <PageHead title="Tugas & Kegiatan" description="Tugas punya tenggat dan status; kegiatan punya jadwal. Keduanya tampil di Kalender."
         actions={
-          <>
-            <NewTaskButton options={options} preset={{ kind: 'kegiatan' }} label="Kegiatan" className="btn btn-secondary hide-mobile" />
+          <SpeedDial>
+            <NewTaskButton options={options} preset={{ kind: 'kegiatan' }} label="Kegiatan" className="btn btn-secondary" />
             <NewTaskButton options={options} />
-          </>
+          </SpeedDial>
         } />
 
       {error && <p className="alert tone-err" role="alert">Gagal memuat data. Muat ulang halaman.</p>}

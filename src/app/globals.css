@@ -1693,3 +1693,57 @@ a.month-nav-label { min-width: 0; }
   .habit-row > .row-actions { position: absolute; top: 0.6rem; right: 0.35rem; }
 }
 
+
+/* ---------- Beberapa tombol tambah: desktop berjajar; ponsel satu tombol "+" yang membuka pilihan ---------- */
+.speed-dial, .speed-dial-items { display: contents; }
+.speed-dial-toggle, .speed-dial-backdrop { display: none; }
+@media (max-width: 767.98px) {
+  .speed-dial {
+    position: fixed; right: 1.25rem; bottom: calc(132px + env(safe-area-inset-bottom)); z-index: calc(var(--z-sidebar) - 21);
+    display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem;
+  }
+  .speed-dial.is-open { z-index: calc(var(--z-sidebar) + 1); }
+  .speed-dial-toggle {
+    display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 0; border-radius: 999px;
+    box-shadow: 0 8px 22px rgba(16, 24, 40, 0.18);
+  }
+  .speed-dial-toggle svg { width: 24px; height: 24px; transition: transform 0.32s cubic-bezier(0.22, 1.2, 0.36, 1); }
+  .speed-dial.is-open .speed-dial-toggle svg { transform: rotate(135deg); }
+
+  /* Latar redup berkaca di belakang pilihan; ketuk untuk menutup. */
+  .speed-dial-backdrop {
+    display: block; position: fixed; inset: 0; z-index: -1;
+    background: rgba(237, 243, 246, 0.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; transition: opacity 0.22s var(--ease), visibility 0s linear 0.22s;
+  }
+  .speed-dial.is-open .speed-dial-backdrop { opacity: 1; visibility: visible; transition: opacity 0.22s var(--ease); }
+
+  /* Pilihan: pil kaca bertepi putih, muncul bertahap dari tombol "+" (yang terdekat lebih dulu). */
+  .speed-dial-items { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
+  .speed-dial-items > .btn {
+    height: 48px; padding: 0 1.15rem; border-radius: 999px; font-size: var(--fs-label); gap: 0.55rem;
+    background: var(--kilau), rgba(255, 255, 255, 0.82); border: 1.5px solid rgba(255, 255, 255, 0.95); color: var(--text-heading);
+    -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+    opacity: 0; visibility: hidden; transform: translateY(14px) scale(0.92); transform-origin: right center;
+    transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s linear 0.18s;
+  }
+  .speed-dial-items > .btn svg { color: var(--brand); }
+  .speed-dial-items > .btn:disabled { color: var(--text-muted); }
+  .speed-dial.is-open .speed-dial-items > .btn {
+    opacity: 1; visibility: visible; transform: none;
+    transition: opacity 0.26s var(--ease), transform 0.34s cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+  .speed-dial.is-open .speed-dial-items > .btn:nth-last-child(2) { transition-delay: 0.05s; }
+  .speed-dial.is-open .speed-dial-items > .btn:nth-last-child(3) { transition-delay: 0.1s; }
+
+  body:has(.page-actions > .speed-dial) .toast-host { right: calc(1rem + 68px); }
+  .shell-scroll:has(.page-actions > .speed-dial) { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
+  .speed-dial-toggle svg, .speed-dial-items > .btn, .speed-dial-backdrop { transition: none !important; }
+}
+
+/* Kolom pencarian atas: senada dengan kolom isian lain (kaca putih, tepi garis tipis biru merek). */
+.search-input { background: rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(18, 121, 154, 0.16); }
+.search-input:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(18, 121, 154, 0.28); }
+.search-input:focus { background: rgba(255, 255, 255, 0.92); border-color: rgba(18, 121, 154, 0.55); }
