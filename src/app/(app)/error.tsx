@@ -2,9 +2,23 @@
 
 import { TriangleAlert } from 'lucide-react'
 import { useEffect } from 'react'
+import { isStaleVersion, reloadForNewVersion } from '@/lib/version-skew'
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { console.error(error) }, [error])
+  const stale = isStaleVersion(error)
+  // Galat karena versi aplikasi berbeda (deploy baru): cukup muat ulang, bukan tampilkan galat.
+  useEffect(() => { if (stale) reloadForNewVersion(600); else console.error(error) }, [error, stale])
+  if (stale) {
+    return (
+      <section className="card">
+        <div className="empty">
+          <span className="spinner" aria-hidden="true" />
+          <span className="empty-title">Aplikasi baru saja diperbarui</span>
+          <span className="empty-desc">Memuat ulang halaman…</span>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="card">
       <div className="empty">

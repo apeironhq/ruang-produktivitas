@@ -11,6 +11,7 @@ import { JournalFormModal, emptyJournal, type JournalValues } from '@/app/(app)/
 import { GoalFormModal, blankGoal } from '@/app/(app)/target/GoalForm'
 import { TaskFormModal, emptyTask, type TaskFormValues } from '@/app/(app)/tugas/TaskForm'
 import { useToast } from '@/components/ui/Toast'
+import { isStaleVersion, reloadForNewVersion, STALE_RELOAD_MSG } from '@/lib/version-skew'
 
 export type QuickKind = 'tugas' | 'kegiatan' | 'catatan' | 'target' | 'sesi' | 'bidang' | 'transaksi' | 'rekening' | 'proyek' | 'kebiasaan'
 /** Tautan yang sudah terisi saat popup dibuka dari halaman tertentu (mis. detail target). */
@@ -34,7 +35,8 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
   const fetchData = useCallback((force = false) => {
     const c = cache.current
     if (!force && c && Date.now() - c.at < CACHE_MS) return c.promise
-    const promise = loadQuickData().catch(() => null)
+    // Versi aplikasi berbeda diteruskan (bukan null) agar pemanggil bisa memuat ulang halaman.
+    const promise = loadQuickData().catch((e) => { if (isStaleVersion(e)) throw e; return null })
     cache.current = { at: Date.now(), promise }
     promise.then((d) => { if (!d && cache.current?.promise === promise) cache.current = null })
     return promise
@@ -58,7 +60,8 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
           return
         }
         setActive({ kind, preset, key: Date.now(), data })
-      } catch {
+      } catch (e) {
+        if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return }
         toast.error('Koneksi bermasalah. Coba lagi.')
       } finally {
         setPending(null)
@@ -73,7 +76,8 @@ export function QuickAddProvider({ children }: { children: React.ReactNode }) {
         const data = await fetchData()
         if (!data) { toast.error('Koneksi bermasalah atau sesi berakhir. Coba lagi.'); return }
         setActive({ kind: target.kind, preset: {}, key: Date.now(), data, editing: target })
-      } catch {
+      } catch (e) {
+        if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return }
         toast.error('Koneksi bermasalah. Coba lagi.')
       } finally {
         setPending(null)

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useQuickAdd } from '@/components/shell/QuickAdd'
 import { useToast } from '@/components/ui/Toast'
 import type { ActionState } from '@/lib/action'
+import { isStaleVersion, reloadForNewVersion, STALE_RELOAD_MSG } from '@/lib/version-skew'
 import type { JournalValues } from '@/app/(app)/jurnal/JournalForm'
 import { deleteEntry, setArchived } from '@/app/(app)/jurnal/actions'
 import type { TaskFormValues } from '@/app/(app)/tugas/TaskForm'
@@ -78,7 +79,7 @@ function useUndoableDelete() {
           if (!r?.ok) { row.show(); toast.error(r?.message ?? 'Gagal menghapus. Coba lagi.'); return }
           // Muat ulang data server agar jumlah "Menampilkan N item" ikut berkurang.
           router.refresh()
-        }).catch(() => { row.show(); toast.error('Gagal menghapus. Coba lagi.') })
+        }).catch((e) => { row.show(); if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return } toast.error('Gagal menghapus. Coba lagi.') })
       },
     })
   }
@@ -112,7 +113,7 @@ export function NoteRowActions({ id, title, archived, values }: { id: string; ti
       toast.withUndo(archived ? 'Dikembalikan dari arsip.' : 'Catatan diarsipkan.', {
         onUndo: () => { row.show(); void setArchived(id, archived) },
       })
-    }).catch(() => { row.show(); toast.error('Koneksi bermasalah. Coba lagi.') })
+    }).catch((e) => { row.show(); if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return } toast.error('Koneksi bermasalah. Coba lagi.') })
   }
   return (
     <ActionMenu label={title} items={[

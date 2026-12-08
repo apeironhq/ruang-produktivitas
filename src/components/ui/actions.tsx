@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react'
 import type { ActionState } from '@/lib/action'
 import { Modal } from './Modal'
 import { useToast } from './Toast'
+import { isStaleVersion, reloadForNewVersion, STALE_RELOAD_MSG } from '@/lib/version-skew'
 
 /** Menjalankan Server Action dari tombol (tanpa form), dengan toast & status memproses. */
 export function useRunAction() {
@@ -24,7 +25,8 @@ export function useRunAction() {
         } else {
           toast.error(res.message)
         }
-      } catch {
+      } catch (e) {
+        if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return }
         toast.error('Koneksi bermasalah. Coba lagi.')
       }
     })
@@ -52,8 +54,9 @@ export function useOptimisticToggle(value: boolean) {
         const res = await fn(next)
         if (!res?.ok) { setLocal(null); toast.error(res?.message ?? 'Gagal menyimpan. Coba lagi.') }
         else if (res.notify) toast.success(res.message)
-      } catch {
+      } catch (e) {
         setLocal(null)
+        if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return }
         toast.error('Koneksi bermasalah. Coba lagi.')
       }
     })

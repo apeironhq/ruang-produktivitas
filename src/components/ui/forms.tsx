@@ -7,6 +7,7 @@ import type { ActionState } from '@/lib/action'
 import { Modal, type ModalProps } from './Modal'
 import { useToast } from './Toast'
 import { FIELD_CHANGE_EVENT } from './DateTimePicker'
+import { isStaleVersion, STALE_FORM_MSG } from '@/lib/version-skew'
 
 type FormAction = (prev: ActionState, formData: FormData) => Promise<ActionState>
 
@@ -45,7 +46,14 @@ export function Field({ label, name, error, hint, children, className = '' }: {
  * Dengan onSubmit + startTransition, isian tetap ada sampai form ditutup/direset sendiri.
  */
 export function useFormAction(action: FormAction, opts: { onSuccess?: (s: NonNullable<ActionState>) => void; silent?: boolean } = {}) {
-  const [state, formAction, pending] = useActionState(action, null)
+  // Aksi dibungkus: bila versi aplikasi berbeda (deploy baru), form tidak jatuh ke halaman galat —
+  // isian tetap ada dan pengguna diminta memuat ulang lalu mengirim lagi.
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(async (prev, fd) => {
+    try { return await action(prev, fd) } catch (e) {
+      if (isStaleVersion(e)) return { ok: false, message: STALE_FORM_MSG, ts: Date.now() }
+      throw e
+    }
+  }, null)
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (pending) return
