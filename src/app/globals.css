@@ -2443,3 +2443,7 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   }
   .topbar .search-box.is-open .search-pop:empty { display: none; }
 }
+
+/* Chip pintasan tanggal (Hari ini/Besok/…) yang aktif: aturan kaca/hover di atas menimpa latar brand-nya,
+   sehingga teks putih hilang di latar putih. Kembalikan warna aktifnya di semua lebar layar. */
+.dtp-chip.on, .dtp-chip.on:hover { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: none; }

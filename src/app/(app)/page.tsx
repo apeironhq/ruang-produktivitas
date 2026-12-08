@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
       .in('status', [...OPEN_STATUSES])
       .or(`and(kind.eq.tugas,due_at.lt.${tomorrowIso}),and(start_at.gte.${startOfDayIso(today, tz)},start_at.lt.${tomorrowIso})`)
       .order('due_at', { ascending: true, nullsFirst: false }).order('start_at', { ascending: true }).limit(30),
-    supabase.from('tasks').select('status').limit(5000),
+    supabase.from('tasks').select('status').eq('kind', 'tugas').limit(5000),
     supabase.from('learning_sessions').select('id, subject_id, material, duration_minutes, created_at').order('created_at', { ascending: false }).limit(6),
     supabase.from('journal_entries').select('id, title, kind, created_at').order('created_at', { ascending: false }).limit(6),
     supabase.from('tasks').select('id, title, completed_at').not('completed_at', 'is', null).order('completed_at', { ascending: false }).limit(6),
