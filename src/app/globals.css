@@ -1827,3 +1827,14 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .limit-
   .page > .back-link:first-child .back-link-text { display: none; }
   .page > .back-link:first-child svg { width: 18px; height: 18px; }
 }
+/* Tombol kembali yang menempel di bilah kaca (halaman detail, setelah digulir). */
+.topbar-back { display: none; }
+@media (max-width: 767.98px) {
+  .topbar-back {
+    display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-right: -0.25rem; border-radius: 999px;
+    background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); color: var(--text-body);
+    animation: topbar-back-in 0.24s var(--ease);
+  }
+  .topbar-back:active { background: rgba(255, 255, 255, 0.95); }
+}
+@keyframes topbar-back-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }

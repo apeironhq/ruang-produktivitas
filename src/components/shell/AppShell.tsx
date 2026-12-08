@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, ChevronRight, LayoutGrid, LogOut, Menu, Settings, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronRight, LayoutGrid, LogOut, Menu, Settings, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { signOut } from '@/app/auth-actions'
 import { AppLogo, APP_NAME, APP_TAGLINE } from './AppLogo'
@@ -93,6 +93,7 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
   // Ponsel: judul halaman duduk sebaris dengan ikon di atas latar; setelah digulir bilah jadi kaca + judul ringkas.
   const [scrolled, setScrolled] = useState(false)
   const [title, setTitle] = useState<string | null>(null)
+  const [back, setBack] = useState<string | null>(null)
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>('.topbar')
     const onScroll = () => {
@@ -100,6 +101,9 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
       const h1 = document.querySelector<HTMLElement>('.shell-content h1')
       const passed = !!h1 && h1.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60)
       setTitle(passed ? h1!.textContent : null)
+      // Halaman detail: tombol kembali ikut menempel di bilah setelah tombol aslinya tergulir keluar.
+      const bl = document.querySelector<HTMLAnchorElement>('.page > .back-link:first-child')
+      setBack(bl && bl.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60) ? bl.getAttribute('href') : null)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -109,6 +113,7 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
     <header className={`topbar${scrolled ? ' is-scrolled' : ''}${title ? ' show-title' : ''}`}>
       <button className="topbar-burger" type="button" aria-label="Buka menu" onClick={onToggle}><Menu size={20} /></button>
       <AppLogo size={38} className="topbar-logo" />
+      {back && <Link href={back} className="topbar-back" aria-label="Kembali"><ArrowLeft size={18} /></Link>}
       <span className="topbar-title" aria-hidden="true">{title}</span>
       <SearchBox />
       <div className="topbar-actions">
