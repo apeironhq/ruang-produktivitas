@@ -255,8 +255,12 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
     const update = () => {
       raf = 0
       const y = window.scrollY
-      const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 8
-      if (y < 80 || atEnd) setHidden(false)
+      const maxY = document.documentElement.scrollHeight - window.innerHeight
+      // Halaman pendek (mis. Kebiasaan dengan 1–2 item) hanya bisa digulir sedikit: ambang atas dan aturan
+      // "mentok bawah → tampilkan" dilonggarkan, agar menu & tombol mengambang tetap bisa menyingkir
+      // dan isi yang tertutup tombol mengambang (mis. kotak hari ini) bisa dijangkau.
+      const atEnd = maxY > 240 && y >= maxY - 8
+      if (y < Math.min(80, maxY / 2) || atEnd) setHidden(false)
       else if (y > last + 6) setHidden(true)
       else if (y < last - 6) setHidden(false)
       last = y
