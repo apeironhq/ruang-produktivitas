@@ -14,7 +14,7 @@ import { MonthPicker } from './MonthPicker'
 
 export const metadata: Metadata = { title: 'Kalender' }
 
-interface Ev { id: string; day: string; title: string; time: string; href: string; color: string; done: boolean; kind: string; sort: string }
+interface Ev { id: string; day: string; title: string; time: string; href: string; color: string; done: boolean; kind: string; sort: string; range?: string; place?: string }
 
 const DOW = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 const LEGEND = [
@@ -52,7 +52,7 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
 
   const supabase = await createClient()
   const [tasksRes, goalsRes, options] = await Promise.all([
-    supabase.from('tasks').select('id, kind, title, status, due_at, start_at, end_at')
+    supabase.from('tasks').select('id, kind, title, status, due_at, start_at, end_at, location')
       .or(`and(due_at.gte.${fromIso},due_at.lt.${toIso}),and(start_at.gte.${fromIso},start_at.lt.${toIso})`).neq('status', 'dibatalkan').limit(1000),
     supabase.from('goals').select('id, title, due_date').eq('status', 'aktif').gte('due_date', gridDays[0]!).lte('due_date', last),
     loadLinkOptions(supabase),
@@ -63,7 +63,13 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
   for (const t of (tasksRes.data ?? []) as Task[]) {
     const done = t.status === 'selesai'
     if (t.kind === 'kegiatan' && t.start_at) {
-      events.push({ id: t.id, day: isoToDay(t.start_at, tz), title: t.title, time: formatTime(t.start_at, tz), href: `/tugas/${t.id}`, color: done ? 'var(--n-300)' : 'var(--c-lilac)', done, kind: 'Kegiatan', sort: t.start_at })
+      const day = isoToDay(t.start_at, tz)
+      const time = formatTime(t.start_at, tz)
+      // Jam selesai: cukup jamnya bila di hari yang sama, selain itu sertakan tanggalnya.
+      const end = t.end_at && t.end_at > t.start_at
+        ? (isoToDay(t.end_at, tz) === day ? formatTime(t.end_at, tz) : `${formatDay(isoToDay(t.end_at, tz), { day: 'numeric', month: 'short' })} ${formatTime(t.end_at, tz)}`)
+        : ''
+      events.push({ id: t.id, day, title: t.title, time, range: end ? `${time}–${end}` : time, place: t.location?.trim() || undefined, href: `/tugas/${t.id}`, color: done ? 'var(--n-300)' : 'var(--c-lilac)', done, kind: 'Kegiatan', sort: t.start_at })
     } else {
       const at = t.due_at ?? t.start_at
       if (!at) continue
@@ -90,8 +96,9 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
   const dayHref = (d: string) => week ? `/kalender?tampilan=minggu&tgl=${d}` : `/kalender?bulan=${month}&tgl=${d}`
 
   const chip = (e: Ev, full = false) => (
-    <Link key={`${e.id}-${e.day}`} href={e.href} className={`cal-ev${e.done ? ' done' : ''}${full ? ' full' : ''}`} style={{ '--ev': e.color } as React.CSSProperties} title={`${e.kind}: ${e.title}`}>
-      {e.time && <span className="cal-ev-time">{e.time}</span>}<span className="cal-ev-title">{e.title}</span>
+    <Link key={`${e.id}-${e.day}`} href={e.href} className={`cal-ev${e.done ? ' done' : ''}${full ? ' full' : ''}`} style={{ '--ev': e.color } as React.CSSProperties} title={`${e.kind}: ${e.title}${e.range ? ` · ${e.range}` : ''}${e.place ? ` · ${e.place}` : ''}`}>
+      {e.time && <span className="cal-ev-time">{full ? e.range ?? e.time : e.time}</span>}<span className="cal-ev-title">{e.title}</span>
+      {full && e.place && <span className="cal-ev-place">{e.place}</span>}
     </Link>
   )
 
@@ -137,10 +144,13 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
           ) : (
             <div className="cal" role="grid" aria-label={`Kalender ${title}`}>
               {DOW.map((d) => <div key={d} className="cal-dow" role="columnheader">{d}</div>)}
-              {gridDays.map((d) => {
+              {gridDays.map((d, i) => {
                 const list = byDay.get(d) ?? []
+                // Baris yang seluruhnya bulan lain (mis. minggu ke-6) disembunyikan di ponsel.
+                const row = i - (i % 7)
+                const rowOut = !gridDays[row]!.startsWith(month) && !gridDays[row + 6]!.startsWith(month)
                 return (
-                  <div key={d} role="gridcell" className={`cal-day${d.startsWith(month) ? '' : ' out'}${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}`}>
+                  <div key={d} role="gridcell" className={`cal-day${d.startsWith(month) ? '' : ' out'}${rowOut ? ' row-out' : ''}${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}`}>
                     <Link href={dayHref(d)} scroll={false} data-pick className="cal-hit" aria-label={`${formatDayLong(d)}, ${list.length} agenda`} />
                     <span className="cal-num">{Number(d.slice(8))}</span>
                     <div className="cal-evs">
@@ -176,7 +186,7 @@ export default async function Page({ searchParams }: PageProps<'/kalender'>) {
                   <span className="swatch shrink-0 mt-1.5" style={{ background: e.color }} aria-hidden="true" />
                   <div className="flex-1 min-w-0">
                     <Link href={e.href} className="item-title block truncate hover:text-[var(--brand)]">{e.title}</Link>
-                    <span className="item-meta">{e.kind}{e.time ? ` · ${e.time}` : ''}</span>
+                    <span className="item-meta">{e.kind}{e.time ? ` · ${e.range ?? e.time}` : ''}{e.place ? ` · ${e.place}` : ''}</span>
                   </div>
                 </li>
               ))}
