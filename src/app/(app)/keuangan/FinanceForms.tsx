@@ -233,13 +233,13 @@ export function BudgetButton({ categories, month, monthLabel, preset, label = 'A
 // Kategori
 // =====================================================================
 /** Tanpa `category` → tambah kategori; dengan `category` → tombol ikon untuk mengganti nama. */
-export function CategoryButton({ category }: { category?: Category } = {}) {
+export function CategoryButton({ category, label = 'Kategori', className = 'btn btn-secondary btn-sm' }: { category?: Category; label?: string; className?: string } = {}) {
   const [open, setOpen] = useState(false)
   return (
     <>
       {category
         ? <button type="button" className="btn btn-ghost btn-sm btn-icon" aria-label={`Ganti nama kategori ${category.name}`} onClick={() => setOpen(true)}><Pencil size={15} /></button>
-        : <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}><Plus size={15} />Kategori</button>}
+        : <button type="button" className={className} onClick={() => setOpen(true)}><Plus size={15} />{label}</button>}
       {open && (
         <FormModal open onClose={() => setOpen(false)} action={saveCategory} icon={<Tags size={18} />} size="sm"
           title={category ? 'Ganti nama kategori' : 'Kategori baru'} submitLabel={category ? 'Simpan' : 'Tambah'}>

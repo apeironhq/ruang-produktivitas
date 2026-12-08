@@ -2385,3 +2385,10 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   /* Daftar di bagian ber-label: ikut gulir halaman (tanpa gulir dalam) agar menu ⋮ tidak terpotong. */
   .sec-out .items-scroll { max-height: none; overflow: visible; animation: none; -webkit-mask-image: none; mask-image: none; }
 }
+
+/* Tombol tambah yang di ponsel pindah ke tombol "+" (speed dial), di desktop tetap di kepala bagian. */
+.btn.sd-mobile { display: none; }
+@media (max-width: 767.98px) {
+  .speed-dial-items > .btn.sd-mobile { display: inline-flex; }
+  .btn.sd-desktop { display: none; }
+}

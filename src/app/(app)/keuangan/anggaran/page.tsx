@@ -12,6 +12,7 @@ import { copyBudgets, deleteBudget, deleteCategory } from '../actions'
 import { AccountButton, BudgetButton, CategoryButton, TransactionButton } from '../FinanceForms'
 import { FinanceTabs, MonthNav } from '../FinanceNav'
 import { OverflowActions } from '@/components/ui/OverflowActions'
+import { SpeedDial } from '@/components/ui/SpeedDial'
 
 export const metadata: Metadata = { title: 'Anggaran' }
 
@@ -47,7 +48,12 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
   return (
     <div className="page">
       <PageHead title="Keuangan" description="Rekening, pemasukan, pengeluaran, transfer, dan anggaran — saldo dihitung dari transaksi."
-        actions={accounts.length ? <TransactionButton accounts={accounts} categories={categories} today={today} /> : <AccountButton />} />
+        actions={<SpeedDial>
+          {/* Ponsel: "Atur anggaran" & "Kategori baru" ikut di tombol + (di desktop tetap di kepala bagiannya). */}
+          <BudgetButton categories={categories} month={month} monthLabel={label} className="btn btn-secondary sd-mobile" />
+          <CategoryButton label="Kategori baru" className="btn btn-secondary sd-mobile" />
+          {accounts.length ? <TransactionButton accounts={accounts} categories={categories} today={today} /> : <AccountButton />}
+        </SpeedDial>} />
       <FinanceTabs />
 
       <div className="kpis kpis-3">
@@ -64,7 +70,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
       <section className="card sec-out" aria-labelledby="bud-title">
         <SectionHead id="bud-title" icon={<Rabbit size={18} />} title="Anggaran per kategori" desc={<>Batas pengeluaran bulan <span className="capitalize">{label}</span></>}>
           <MonthNav base="/keuangan/anggaran" label={label} prev={r.prev} next={r.next} isCurrent={month === today.slice(0, 7)} />
-          <BudgetButton categories={categories} month={month} monthLabel={label} className="btn btn-primary btn-sm" />
+          <BudgetButton categories={categories} month={month} monthLabel={label} className="btn btn-primary btn-sm sd-desktop" />
         </SectionHead>
         {budgets.length === 0 ? (
           <EmptyState icon={<Rabbit size={20} strokeWidth={1.75} />} title="Belum ada anggaran bulan ini"
@@ -107,7 +113,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
 
       <section className="card sec-out" aria-labelledby="cat-title">
         <SectionHead id="cat-title" icon={<Tags size={18} />} title="Kategori" desc="Dipakai untuk transaksi dan anggaran. Menghapus kategori tidak menghapus transaksinya.">
-          <CategoryButton />
+          <CategoryButton className="btn btn-secondary btn-sm sd-desktop" />
         </SectionHead>
         <div className="card-body grid gap-6 md:grid-cols-2">
           {(['pengeluaran', 'pemasukan'] as const).map((type) => (
