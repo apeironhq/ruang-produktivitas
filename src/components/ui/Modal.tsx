@@ -6,17 +6,13 @@ import { createPortal } from 'react-dom'
 
 const noopSubscribe = () => () => {}
 
-// Ponsel: titik ketukan terakhir — form tumbuh dari tombol yang diketuk dan menciut kembali ke sana saat ditutup.
-let lastTap: { x: number; y: number; t: number } | null = null
-if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', (e) => { lastTap = { x: e.clientX, y: e.clientY, t: Date.now() } }, { capture: true, passive: true })
-}
+// Ponsel: lembar form naik halus dari bawah saat dibuka dan turun kembali saat ditutup.
 const animated = () => typeof window !== 'undefined'
   && window.matchMedia('(max-width: 767.98px)').matches
   && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Lama animasi tutup (ms) — dipakai pemanggil yang melepas form setelah ditutup. */
-export const modalExitMs = () => (animated() ? 340 : 0)
+export const modalExitMs = () => (animated() ? 320 : 0)
 
 /**
  * Untuk pola `{open && <FormModal open={open} />}`: form tetap terpasang sebentar setelah ditutup
@@ -77,14 +73,10 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', closable = 
   }
   const v: Snap = !open && closing && kept ? kept : { title, subtitle, children, footer, as }
 
-  // Saat dibuka: lembar tumbuh dari titik ketukan (ringan: hanya scale + opacity).
+  // Saat dibuka: mainkan animasi naik dari bawah (ringan: hanya transform).
   useLayoutEffect(() => {
     const d = dialog.current
     if (!open || !d || !animated()) return
-    const r = d.getBoundingClientRect()
-    const tap = lastTap && Date.now() - lastTap.t < 1200 ? lastTap : null
-    // Titik asal pertumbuhan = titik ketukan (relatif ke lembar); tanpa ketukan: dari tengah bawah.
-    d.style.transformOrigin = tap ? `${Math.round(tap.x - r.left)}px ${Math.round(tap.y - r.top)}px` : '50% 100%'
     d.classList.remove('modal-leave')
     d.classList.add('modal-launch')
   }, [open, mounted])
