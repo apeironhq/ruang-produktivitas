@@ -2447,3 +2447,14 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
 /* Chip pintasan tanggal (Hari ini/Besok/…) yang aktif: aturan kaca/hover di atas menimpa latar brand-nya,
    sehingga teks putih hilang di latar putih. Kembalikan warna aktifnya di semua lebar layar. */
 .dtp-chip.on, .dtp-chip.on:hover { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: none; }
+
+/* Ponsel: tombol mengambang ikut menyingkir bersama menu bawah saat menggulir ke bawah (membaca),
+   agar angka di kolom kanan tidak tertutup; muncul lagi begitu menggulir ke atas. */
+@media (max-width: 767.98px) {
+  .page-actions > .btn-primary, .speed-dial, .page:has(> .back-link:first-child) .detail-actions > .btn-primary {
+    transition: transform 0.28s var(--ease), opacity 0.2s var(--ease);
+  }
+  body:has(.bnav.is-hidden) :is(.page-actions > .btn-primary, .speed-dial:not(.is-open), .page:has(> .back-link:first-child) .detail-actions > .btn-primary) {
+    transform: translateY(calc(144px + env(safe-area-inset-bottom))) scale(0.6); opacity: 0; pointer-events: none;
+  }
+}

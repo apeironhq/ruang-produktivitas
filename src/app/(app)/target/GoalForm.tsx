@@ -5,6 +5,7 @@ import { Flag, Pencil, Plus, Target } from 'lucide-react'
 import { useState } from 'react'
 import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { METRIC, PROGRESS_SOURCE } from '@/lib/labels'
+import { groupedDefault, onThousandsInput } from '@/components/ui/thousands'
 import { addContribution, addMilestone, saveGoal } from './actions'
 
 export interface GoalFormValues {
@@ -51,10 +52,10 @@ export function GoalFormModal({ open, onClose, initial }: { open: boolean; onClo
           {source === 'alokasi' && (
             <div className="form-grid form-grid-2">
               <Field label="Dana awal yang sudah disisihkan" name="start_value" error={errors.start_value} hint="Isi 0 bila mulai dari nol; dana berikutnya lewat tombol Alokasikan dana.">
-                <input id="start_value" name="start_value" inputMode="decimal" className={`input${errClass(errors, 'start_value')}`} defaultValue={initial.start_value} />
+                <input id="start_value" name="start_value" inputMode="decimal" className={`input${errClass(errors, 'start_value')}`} defaultValue={groupedDefault(initial.start_value)} onInput={onThousandsInput} />
               </Field>
               <Field label="Nilai target (Rp)" name="target_value" error={errors.target_value} hint="Boleh pakai titik: 100.000.000">
-                <input id="target_value" name="target_value" inputMode="decimal" className={`input${errClass(errors, 'target_value')}`} defaultValue={initial.target_value} required />
+                <input id="target_value" name="target_value" inputMode="decimal" className={`input${errClass(errors, 'target_value')}`} defaultValue={groupedDefault(initial.target_value)} onInput={onThousandsInput} required />
               </Field>
             </div>
           )}
@@ -79,10 +80,12 @@ export function GoalFormModal({ open, onClose, initial }: { open: boolean; onClo
                     </select>
                   </Field>
                   <Field label="Nilai awal" name="start_value" error={errors.start_value} hint={direction === 'turun' ? 'Mis. sisa utang saat ini' : 'Dana yang sudah benar-benar dialokasikan'}>
-                    <input id="start_value" name="start_value" inputMode="decimal" className={`input${errClass(errors, 'start_value')}`} defaultValue={initial.start_value} />
+                    <input id="start_value" name="start_value" inputMode="decimal" className={`input${errClass(errors, 'start_value')}`}
+                      defaultValue={metric === 'rupiah' ? groupedDefault(initial.start_value) : initial.start_value} onInput={metric === 'rupiah' ? onThousandsInput : undefined} />
                   </Field>
                   <Field label="Nilai target" name="target_value" error={errors.target_value} hint={metric === 'rupiah' ? 'Boleh pakai titik: 100.000.000' : undefined}>
-                    <input id="target_value" name="target_value" inputMode="decimal" className={`input${errClass(errors, 'target_value')}`} defaultValue={initial.target_value} required />
+                    <input id="target_value" name="target_value" inputMode="decimal" className={`input${errClass(errors, 'target_value')}`}
+                      defaultValue={metric === 'rupiah' ? groupedDefault(initial.target_value) : initial.target_value} onInput={metric === 'rupiah' ? onThousandsInput : undefined} required />
                   </Field>
                 </>
               )}
@@ -157,7 +160,8 @@ export function ContributionButton({ goalId, metric, today, direction }: { goalI
                 { value: 'kurang', title: 'Kurangi', desc: 'Koreksi atau penarikan' },
               ]} />
               <Field label={metric === 'rupiah' ? 'Jumlah (Rp)' : metric === 'durasi' ? 'Jumlah (menit)' : 'Jumlah'} name="amount" error={errors.amount}>
-                <input id="amount" name="amount" inputMode="decimal" className={`input${errClass(errors, 'amount')}`} required placeholder={metric === 'rupiah' ? '500.000' : '1'} />
+                <input id="amount" name="amount" inputMode="decimal" className={`input${errClass(errors, 'amount')}`} required placeholder={metric === 'rupiah' ? '500.000' : '1'}
+                  onInput={metric === 'rupiah' ? onThousandsInput : undefined} />
               </Field>
               <Field label="Tanggal" name="occurred_on" error={errors.occurred_on}>
                 <DateTimePicker id="occurred_on" name="occurred_on" mode="date" quick="past" defaultValue={today} invalid={!!errors.occurred_on} required />

@@ -8,6 +8,7 @@ import type { ActionState } from '@/lib/action'
 import { useState } from 'react'
 import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { ACCOUNT_KIND } from '@/lib/labels'
+import { onThousandsInput } from '@/components/ui/thousands'
 import type { AccountWithBalance, Category } from '@/lib/types'
 import { saveAccount, saveAllocation, saveBudget, saveCategory, saveTransaction } from './actions'
 
@@ -19,7 +20,7 @@ function MoneyInput({ name, defaultValue, error, autoFocus }: { name: string; de
   return (
     <div className="input-affix">
       <span className="affix" aria-hidden="true">Rp</span>
-      <input id={name} name={name} inputMode="decimal" autoComplete="off" autoFocus={autoFocus} className={`input input-rp${error ? ' has-error' : ''}`}
+      <input id={name} name={name} inputMode="decimal" autoComplete="off" autoFocus={autoFocus} className={`input input-rp${error ? ' has-error' : ''}`} onInput={onThousandsInput}
         defaultValue={defaultValue ? idNum.format(defaultValue) : ''} placeholder="0" required />
     </div>
   )
@@ -172,7 +173,7 @@ export function AccountFormModal({ open, onClose, initial }: { open: boolean; on
           <Field label="Saldo awal" name="opening_balance" error={errors.opening_balance} hint="Saldo saat mulai dicatat di aplikasi. Selanjutnya saldo dihitung dari transaksi.">
             <div className="input-affix">
               <span className="affix" aria-hidden="true">Rp</span>
-              <input id="opening_balance" name="opening_balance" inputMode="decimal" className={`input input-rp${errClass(errors, 'opening_balance')}`}
+              <input id="opening_balance" name="opening_balance" inputMode="decimal" className={`input input-rp${errClass(errors, 'opening_balance')}`} onInput={onThousandsInput}
                 defaultValue={initial.opening_balance ? idNum.format(initial.opening_balance) : '0'} />
             </div>
           </Field>
