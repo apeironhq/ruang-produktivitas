@@ -2346,3 +2346,31 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   /* Label bagian di luar kartu: beri ruang dari tepi & dari elemen di atasnya. */
   .page:has(> .back-link:first-child) :is(section, aside, article).card > .card-header { padding: 0.5rem 0.5rem 0.55rem; }
 }
+
+/* ==================== Ponsel: judul bagian halaman daftar jadi label di luar kartu (seperti Beranda) ==================== */
+@media (max-width: 767.98px) {
+  .sec-out { background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; height: auto; }
+  .sec-out > .card-header { padding: 0 0.15rem 0.65rem; border: 0; min-height: 0; align-items: center; }
+  .sec-out > .card-header h2 { font-size: 1.125rem; margin: 0; }
+  .sec-out > .card-header h2 svg { display: none; }
+  .sec-out > .card-header ~ * {
+    background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); border-top: 0; border-bottom: 0; border-radius: 0;
+  }
+  .sec-out > .card-header + * { border-top: 1.5px solid rgba(255, 255, 255, 0.95); border-top-left-radius: var(--r-card); border-top-right-radius: var(--r-card); }
+  .sec-out > .card-header ~ :last-child { border-bottom: 1.5px solid rgba(255, 255, 255, 0.95); border-bottom-left-radius: var(--r-card); border-bottom-right-radius: var(--r-card); }
+  /* Isinya sudah berupa kartu-kartu sendiri (mis. rekening): tanpa kartu pembungkus. */
+  .sec-out.sec-cards > .card-header ~ * { background: none; border: 0; padding: 0; }
+
+  /* Kartu rekening: diketuk seluruhnya → mutasi; ⋮ di pojok kanan atas. */
+  .acct-card { position: relative; }
+  .acct-card .acct-actions { display: contents; }
+  .acct-card .acct-open { position: absolute; inset: 0; z-index: 1; height: auto; padding: 0; border: 0; border-radius: inherit; background: none !important; box-shadow: none; font-size: 0; color: transparent; }
+  .acct-card .acct-open svg { display: none; }
+  .acct-card .acct-open:active { background: rgba(255, 255, 255, 0.35) !important; }
+  .acct-card .ovf { position: absolute; top: 0.85rem; right: 0.85rem; z-index: 2; margin: 0; }
+  .acct-card .ovf-toggle { width: 36px; height: 36px; border-radius: 999px; }
+  .acct-card .ovf-toggle svg { transform: rotate(90deg); }
+  .acct-card .kpi-top { padding-right: 2.75rem; }
+  .acct-card .ovf-menu .btn:has(.btn-text) { width: 100%; padding: 0 0.75rem; justify-content: flex-start; }
+  .acct-card .ovf-menu .btn-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}

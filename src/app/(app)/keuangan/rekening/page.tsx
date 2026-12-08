@@ -13,6 +13,7 @@ import { deleteAccount, setAccountArchived } from '../actions'
 import { AccountButton, TransactionButton } from '../FinanceForms'
 import { FinanceTabs } from '../FinanceNav'
 import { SpeedDial } from '@/components/ui/SpeedDial'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 
 export const metadata: Metadata = { title: 'Rekening' }
 
@@ -41,7 +42,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/rekeni
         </SpeedDial>} />
       <FinanceTabs />
 
-      <section className="card" aria-labelledby="acc-title">
+      <section className="card sec-out sec-cards" aria-labelledby="acc-title">
         <SectionHead id="acc-title" icon={<Landmark size={18} />} title={showArchived ? 'Rekening diarsipkan' : 'Rekening & dompet'}
           desc={showArchived ? 'Tidak tampil di pilihan transaksi; riwayatnya tetap utuh' : `Total saldo ${formatRupiah(total)}${allocated ? ` · ${formatRupiah(allocated)} dialokasikan ke target` : ''}`}>
           <div className="seg" role="group" aria-label="Saring rekening">
@@ -56,7 +57,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/rekeni
           <div className="card-body">
             <div className="grid-cards">
               {shown.map((a) => (
-                <article key={a.id} className="card kpi">
+                <article key={a.id} className="card kpi acct-card">
                   <div className="kpi-top">
                     <span className="kpi-icon" style={tint('var(--c-blue)')} aria-hidden="true">{KIND_ICON[a.kind]}</span>
                     <span className="min-w-0">
@@ -71,13 +72,16 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/rekeni
                     </p>
                   </div>
                   <div className="acct-actions flex items-center gap-2 flex-wrap">
-                    <Link href={`/keuangan/transaksi?rekening=${a.id}`} className="btn btn-secondary btn-sm"><ArrowLeftRight size={15} />Mutasi</Link>
-                    <AccountButton initial={{ id: a.id, name: a.name, kind: a.kind, opening_balance: a.opening_balance }} />
-                    <ActionButton action={setAccountArchived.bind(null, a.id, !a.is_archived)} className={`btn btn-secondary btn-sm${a.is_archived ? '' : ' is-warn'}`}>
-                      {a.is_archived ? <><ArchiveRestore size={15} /><span className="btn-text">Aktifkan</span></> : <><Archive size={15} /><span className="btn-text">Arsipkan</span></>}
-                    </ActionButton>
-                    <ConfirmButton action={deleteAccount.bind(null, a.id)} title="Hapus rekening?" message={`"${a.name}" dihapus. Rekening yang masih punya transaksi tidak bisa dihapus — arsipkan saja.`}
-                      className="btn btn-secondary btn-sm btn-icon is-danger ml-auto" ariaLabel={`Hapus ${a.name}`}><Trash2 size={15} /></ConfirmButton>
+                    {/* Ponsel: seluruh kartu diketuk → mutasi; aksi lain di menu ⋮ pojok kartu. Desktop: tombol berjajar. */}
+                    <Link href={`/keuangan/transaksi?rekening=${a.id}`} className="btn btn-secondary btn-sm acct-open" aria-label={`Mutasi ${a.name}`}><ArrowLeftRight size={15} />Mutasi</Link>
+                    <OverflowActions label={`Aksi ${a.name}`}>
+                      <AccountButton initial={{ id: a.id, name: a.name, kind: a.kind, opening_balance: a.opening_balance }} />
+                      <ActionButton action={setAccountArchived.bind(null, a.id, !a.is_archived)} className={`btn btn-secondary btn-sm${a.is_archived ? '' : ' is-warn'}`}>
+                        {a.is_archived ? <><ArchiveRestore size={15} /><span className="btn-text">Aktifkan</span></> : <><Archive size={15} /><span className="btn-text">Arsipkan</span></>}
+                      </ActionButton>
+                      <ConfirmButton action={deleteAccount.bind(null, a.id)} title="Hapus rekening?" message={`"${a.name}" dihapus. Rekening yang masih punya transaksi tidak bisa dihapus — arsipkan saja.`}
+                        className="btn btn-secondary btn-sm btn-icon is-danger ml-auto" ariaLabel={`Hapus ${a.name}`}><Trash2 size={15} /></ConfirmButton>
+                    </OverflowActions>
                   </div>
                 </article>
               ))}

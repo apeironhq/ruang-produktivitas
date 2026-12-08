@@ -92,7 +92,7 @@ export default async function Page({ searchParams }: PageProps<'/pencapaian'>) {
             <KpiCard label="Check-in kebiasaan" value={sCheck.cur} icon={<Repeat size={20} strokeWidth={1.9} />} color="var(--c-lilac)" series={sCheck.series} thisWeek={sCheck.cur} lastWeek={sCheck.prev} compare={cmp} />
           </div>
 
-      <section className="card" aria-labelledby="badge-title">
+      <section className="card sec-out" aria-labelledby="badge-title">
         <SectionHead quiet id="badge-title" icon={<Award size={18} />} title="Lencana" desc="Diberikan otomatis saat syaratnya terpenuhi, masing-masing sekali">
           <span className="badge">{earnedCount} dari {badges.length} diraih</span>
         </SectionHead>
@@ -125,7 +125,7 @@ export default async function Page({ searchParams }: PageProps<'/pencapaian'>) {
       </section>
 
       <div className="row-2 cols-even">
-        <section className="card" aria-labelledby="ach-title">
+        <section className="card sec-out" aria-labelledby="ach-title">
           <SectionHead id="ach-title" icon={<Trophy size={18} />} title="Target tercapai" desc="Terbaru di atas">
             {achieved.length > 0 && <span className="badge">{achieved.length} target</span>}
           </SectionHead>
@@ -162,7 +162,7 @@ export default async function Page({ searchParams }: PageProps<'/pencapaian'>) {
           })()}
         </section>
 
-        <section className="card" aria-labelledby="ms-title">
+        <section className="card sec-out" aria-labelledby="ms-title">
           <SectionHead id="ms-title" icon={<Flag size={18} />} title="Tahapan terbaru" desc="Langkah-langkah yang sudah dilewati" />
           <div className="card-body pt-1 flex flex-col">
             {(ms.data ?? []).length === 0 ? <EmptyState icon={<Flag size={20} strokeWidth={1.75} />} title="Belum ada tahapan tercapai" description="Tahapan target yang terlewati muncul di sini." className="fill" /> : (

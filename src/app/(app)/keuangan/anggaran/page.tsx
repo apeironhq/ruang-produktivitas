@@ -60,7 +60,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
           caption={over ? `${over} kategori melewati batas` : 'Semua kategori masih di bawah batas'} />
       </div>
 
-      <section className="card" aria-labelledby="bud-title">
+      <section className="card sec-out" aria-labelledby="bud-title">
         <SectionHead id="bud-title" icon={<Rabbit size={18} />} title="Anggaran per kategori" desc={<>Batas pengeluaran bulan <span className="capitalize">{label}</span></>}>
           <MonthNav base="/keuangan/anggaran" label={label} prev={r.prev} next={r.next} isCurrent={month === today.slice(0, 7)} />
           <BudgetButton categories={categories} month={month} monthLabel={label} className="btn btn-primary btn-sm" />
@@ -101,7 +101,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/anggar
         )}
       </section>
 
-      <section className="card" aria-labelledby="cat-title">
+      <section className="card sec-out" aria-labelledby="cat-title">
         <SectionHead id="cat-title" icon={<Tags size={18} />} title="Kategori" desc="Dipakai untuk transaksi dan anggaran. Menghapus kategori tidak menghapus transaksinya.">
           <CategoryButton />
         </SectionHead>
