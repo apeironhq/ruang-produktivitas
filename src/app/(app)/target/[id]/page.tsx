@@ -161,8 +161,10 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
                       <span className="item-title block">{fmt(Number(m.threshold))}{m.title ? ` · ${m.title}` : ''}</span>
                       <span className="item-sub">{m.reached_at ? `Tercapai ${formatDateTime(m.reached_at, tz)}` : 'Belum tercapai'}</span>
                     </div>
-                    <ConfirmButton action={deleteMilestone.bind(null, m.id, goal.id)} title="Hapus tahapan?" message={`Tahapan ${fmt(Number(m.threshold))} akan dihapus.`}
-                      className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus tahapan"><Trash2 size={15} /></ConfirmButton>
+                    <OverflowActions label="Aksi tahapan" always>
+                      <ConfirmButton action={deleteMilestone.bind(null, m.id, goal.id)} title="Hapus tahapan?" message={`Tahapan ${fmt(Number(m.threshold))} akan dihapus.`}
+                        className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus tahapan"><Trash2 size={15} /></ConfirmButton>
+                    </OverflowActions>
                   </li>
                 ))}
               </ul>
@@ -207,8 +209,10 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
                         </td>
                         <td data-label="" className="cell-actions">
                           <div className="flex justify-end">
-                            <ConfirmButton action={deleteAllocation.bind(null, a.id, goal.id)} title="Hapus alokasi?" message="Progres target dihitung ulang tanpa alokasi ini. Saldo rekening tidak berubah."
-                              className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus alokasi"><Trash2 size={15} /></ConfirmButton>
+                            <OverflowActions label="Aksi alokasi" always>
+                              <ConfirmButton action={deleteAllocation.bind(null, a.id, goal.id)} title="Hapus alokasi?" message="Progres target dihitung ulang tanpa alokasi ini. Saldo rekening tidak berubah."
+                                className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus alokasi"><Trash2 size={15} /></ConfirmButton>
+                            </OverflowActions>
                           </div>
                         </td>
                       </tr>
@@ -233,8 +237,10 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
                         <span className="item-sub">{formatDay(e.occurred_on)}</span>
                       </div>
                       <span className="cell-strong whitespace-nowrap" style={{ color: e.value < 0 ? 'var(--err)' : 'var(--text-heading)' }}>{e.value > 0 ? '+' : '−'}{formatMetric(Math.abs(e.value), goal.metric_type, goal.unit_label)}</span>
-                      <ConfirmButton action={deleteContribution.bind(null, e.id, goal.id)} title="Hapus kontribusi?" message="Nilai target akan dihitung ulang tanpa kontribusi ini."
-                        className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus kontribusi"><Trash2 size={15} /></ConfirmButton>
+                      <OverflowActions label="Aksi kontribusi" always>
+                        <ConfirmButton action={deleteContribution.bind(null, e.id, goal.id)} title="Hapus kontribusi?" message="Nilai target akan dihitung ulang tanpa kontribusi ini."
+                          className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus kontribusi"><Trash2 size={15} /></ConfirmButton>
+                      </OverflowActions>
                     </li>
                   ))}
                 </ul>

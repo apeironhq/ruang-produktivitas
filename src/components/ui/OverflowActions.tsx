@@ -9,7 +9,8 @@ import { MoreHorizontal } from 'lucide-react'
  * Ponsel: masuk ke menu "⋯" di samping tombol utama (bila hanya satu aksi, tampil langsung tanpa menu).
  * Tombol tetap terpasang (hanya disembunyikan) agar modal/konfirmasi yang dibukanya tidak ikut hilang.
  */
-export function OverflowActions({ children, label = 'Aksi lainnya' }: { children: React.ReactNode; label?: string }) {
+/** `always`: tetap jadi menu ⋮ walau hanya satu aksi (baris daftar — mis. hapus — agar seragam). */
+export function OverflowActions({ children, label = 'Aksi lainnya', always = false }: { children: React.ReactNode; label?: string; always?: boolean }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
 
@@ -28,7 +29,7 @@ export function OverflowActions({ children, label = 'Aksi lainnya' }: { children
   }, [open])
 
   // Hanya satu aksi tambahan (mis. Hapus): tidak perlu menu "⋯" — tampil langsung berdampingan dengan tombol utama.
-  if (Children.toArray(children).length < 2) return <div className="ovf-single">{children}</div>
+  if (!always && Children.toArray(children).length < 2) return <div className="ovf-single">{children}</div>
 
   return (
     <div ref={root} className={`ovf${open ? ' is-open' : ''}`}>

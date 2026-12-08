@@ -1,5 +1,6 @@
 'use client'
 
+import { OverflowActions } from '@/components/ui/OverflowActions'
 import { DateTimePicker } from '@/components/ui/DateTimePicker'
 import { ArrowDown, ArrowUp, BookOpen, Check, Clock, Library, ListChecks, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -266,12 +267,14 @@ function ModuleRow({ m, subjectId, index, last }: { m: Module; subjectId: string
         {!m.is_applicable && <span className="item-sub">Dilewati — tidak dihitung dalam progres</span>}
       </span>
       <span className="flex items-center gap-0.5 shrink-0">
+        <OverflowActions label={`Aksi modul ${m.title}`}>
         <button type="button" className="btn btn-ghost btn-sm btn-icon" disabled={pending || index === 0} aria-label="Naikkan" onClick={() => run(() => moveModule(m.id, subjectId, -1), { silent: true })}><ArrowUp size={15} /></button>
         <button type="button" className="btn btn-ghost btn-sm btn-icon" disabled={pending || last} aria-label="Turunkan" onClick={() => run(() => moveModule(m.id, subjectId, 1), { silent: true })}><ArrowDown size={15} /></button>
-        <button type="button" className="btn btn-ghost btn-sm hidden sm:inline-flex" disabled={pending} onClick={() => run(() => setModuleApplicable(m.id, subjectId, !m.is_applicable))}>
+        <button type="button" className="btn btn-ghost btn-sm" disabled={pending} onClick={() => run(() => setModuleApplicable(m.id, subjectId, !m.is_applicable))}>
           {m.is_applicable ? 'Lewati' : 'Hitung'}
         </button>
         <button type="button" className="btn btn-ghost btn-sm btn-icon is-danger" disabled={pending} aria-label={`Hapus modul ${m.title}`} onClick={() => run(() => deleteModule(m.id, subjectId))}><Trash2 size={15} /></button>
+        </OverflowActions>
       </span>
     </li>
   )

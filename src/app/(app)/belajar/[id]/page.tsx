@@ -124,10 +124,12 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
                       <span className="item-title block truncate">{s.title}</span>
                       <span className="item-sub block truncate">{SOURCE_TYPE[s.source_type]}{s.position ? ` · ${s.position}` : ''}</span>
                     </div>
+                    <OverflowActions label={`Aksi sumber ${s.title}`}>
                     {s.url && <a href={s.url} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm btn-icon" aria-label={`Buka ${s.title}`}><ExternalLink size={15} /></a>}
                     <SourceButton subjectId={subject.id} initial={s} />
                     <ConfirmButton action={deleteSource.bind(null, s.id, subject.id)} title="Hapus sumber?" message={`"${s.title}" akan dihapus. Sesi yang memakai sumber ini tetap tersimpan.`}
                       className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus sumber ${s.title}`}><Trash2 size={15} /></ConfirmButton>
+                    </OverflowActions>
                   </li>
                 ))}
               </ul>
@@ -168,9 +170,11 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
                       </div>
                     )}
                   </div>
+                  <OverflowActions label="Aksi sesi">
                   <EditSessionButton session={s} subjects={bundle} today={today} />
                   <ConfirmButton action={deleteSession.bind(null, s.id, subject.id)} title="Hapus sesi?" message="Sesi ini akan dihapus dari riwayat dan total durasi."
                     className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel="Hapus sesi"><Trash2 size={15} /></ConfirmButton>
+                  </OverflowActions>
                 </div>
               </li>
             ))}

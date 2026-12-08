@@ -3,6 +3,7 @@
 import { Check, ListChecks, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmButton, useOptimisticToggle } from '@/components/ui/actions'
+import { OverflowActions } from '@/components/ui/OverflowActions'
 import { Field, FormModal, errClass } from '@/components/ui/forms'
 import type { Subtask } from '@/lib/types'
 import { addSubtask, deleteSubtask, toggleSubtask } from '../actions'
@@ -45,8 +46,10 @@ function SubtaskRow({ s, taskId }: { s: Subtask; taskId: string }) {
         {check.checked && <Check size={14} strokeWidth={3} aria-hidden="true" />}
       </button>
       <span className="item-title flex-1 min-w-0">{s.title}</span>
-      <ConfirmButton action={() => deleteSubtask(s.id, taskId)} title="Hapus subtugas?" message={`"${s.title}" akan dihapus dari tugas ini.`}
-        className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus subtugas ${s.title}`}><Trash2 size={15} /></ConfirmButton>
+      <OverflowActions label={`Aksi subtugas ${s.title}`} always>
+        <ConfirmButton action={() => deleteSubtask(s.id, taskId)} title="Hapus subtugas?" message={`"${s.title}" akan dihapus dari tugas ini.`}
+          className="btn btn-ghost btn-sm btn-icon is-danger" ariaLabel={`Hapus subtugas ${s.title}`}><Trash2 size={15} /></ConfirmButton>
+      </OverflowActions>
     </li>
   )
 }

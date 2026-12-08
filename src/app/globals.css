@@ -2377,9 +2377,13 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
 
 @media (max-width: 767.98px) {
   /* Baris daftar (kategori, anggaran): ✎ 🗑 digabung ke satu ⋮ kecil di ujung baris. */
-  .items > li > .ovf { margin-left: 0.25rem; }
-  .items > li > .ovf > .ovf-toggle { width: 34px; height: 34px; border-radius: 999px; }
-  .items > li > .ovf > .ovf-toggle svg { transform: rotate(90deg); }
+  .items li .ovf, .ms .ovf, .cell-actions .ovf { margin-left: 0.25rem; }
+  :is(.items li, .ms, .cell-actions) .ovf > .ovf-toggle { width: 34px; height: 34px; border-radius: 999px; }
+  :is(.items li, .ms, .cell-actions) .ovf > .ovf-toggle svg { transform: rotate(90deg); }
+  /* Menu ⋯ baris (tugas) juga tegak ⋮, seragam dengan menu lain di ponsel. */
+  .row-actions-more > .row-act svg { transform: rotate(90deg); }
+  /* Daftar ber-menu ikut gulir halaman (tanpa gulir dalam) agar menu tidak terpotong. */
+  .items-scroll:has(.ovf, .row-actions) { max-height: none; overflow: visible; animation: none; -webkit-mask-image: none; mask-image: none; }
 }
 @media (max-width: 767.98px) {
   /* Daftar di bagian ber-label: ikut gulir halaman (tanpa gulir dalam) agar menu ⋮ tidak terpotong. */

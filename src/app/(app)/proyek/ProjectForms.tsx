@@ -1,5 +1,6 @@
 'use client'
 
+import { OverflowActions } from '@/components/ui/OverflowActions'
 import { DateTimePicker } from '@/components/ui/DateTimePicker'
 import { Check, FolderKanban, Milestone, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -122,8 +123,10 @@ export function ProjectMilestoneRow({ m, projectId, dueLabel }: { m: ProjectMile
         <span className="item-title block">{m.title}</span>
         {dueLabel && <span className="item-sub">Tenggat {dueLabel}</span>}
       </span>
-      <button type="button" className="btn btn-ghost btn-sm btn-icon is-danger" disabled={pending} aria-label={`Hapus tahapan ${m.title}`}
-        onClick={() => run(() => deleteProjectMilestone(m.id, projectId))}><Trash2 size={15} /></button>
+      <OverflowActions label={`Aksi tahapan ${m.title}`} always>
+        <button type="button" className="btn btn-ghost btn-sm btn-icon is-danger" disabled={pending} aria-label={`Hapus tahapan ${m.title}`}
+          onClick={() => run(() => deleteProjectMilestone(m.id, projectId))}><Trash2 size={15} /></button>
+      </OverflowActions>
     </li>
   )
 }
