@@ -1747,3 +1747,42 @@ a.month-nav-label { min-width: 0; }
 .search-input { background: rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(18, 121, 154, 0.16); }
 .search-input:hover { background: rgba(255, 255, 255, 0.85); border-color: rgba(18, 121, 154, 0.28); }
 .search-input:focus { background: rgba(255, 255, 255, 0.92); border-color: rgba(18, 121, 154, 0.55); }
+
+/* ---------- Kotak di dalam kartu: resep sama dengan kolom isian (kaca putih, tepi garis tipis biru merek, tanpa bayangan) ---------- */
+:root {
+  --inset-bg: rgba(255, 255, 255, 0.72);
+  --inset-line: rgba(18, 121, 154, 0.16);
+  --inset-line-hover: rgba(18, 121, 154, 0.28);
+  --inset-line-on: rgba(18, 121, 154, 0.55);
+}
+details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .limit-more, .board-col, .choice {
+  background: var(--inset-bg); border: 1.5px solid var(--inset-line); box-shadow: none;
+}
+.tg-code { background: var(--inset-bg); border: 1.5px dashed var(--inset-line-hover); }
+.limit-more:hover, .choice:hover { background: rgba(255, 255, 255, 0.85); border-color: var(--inset-line-hover); }
+/* Pilihan tercentang: lebih terang + tepi merek lebih tegas (sama seperti kolom isian yang aktif). */
+.choice:has(input:checked) { background: rgba(255, 255, 255, 0.92); border-color: var(--inset-line-on); }
+.choice:has(input:focus-visible) { border-color: var(--brand); }
+.dtp-chip { background: var(--inset-bg); border: 1.5px solid var(--inset-line); }
+.dtp-chip:hover { background: rgba(255, 255, 255, 0.85); border-color: var(--inset-line-hover); }
+.steps-list code, .tg-linked code, .set-desc code { background: rgba(255, 255, 255, 0.85); border-color: var(--inset-line); }
+
+/* Tombol kembali di halaman detail: pil kaca bertepi putih, senada dengan chip & tombol bulat lain. */
+.back-link {
+  align-self: flex-start; height: 34px; padding: 0 0.85rem 0 0.7rem; gap: 0.4rem; border-radius: 999px;
+  background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); color: var(--text-body); box-shadow: none;
+}
+.back-link:hover { background: rgba(255, 255, 255, 0.9); border-color: #fff; color: var(--text-heading); }
+@media (max-width: 767.98px) { .back-link { height: 40px; } }
+/* Kartu di dalam kartu (mis. kartu proyek/target di desktop): tepi putih tak terlihat di atas kartu putih → resep kotak dalam. */
+.card .card { background: var(--inset-bg); border: 1.5px solid var(--inset-line); }
+@media (max-width: 767.98px) {
+  .list-section .grid-cards > .card { background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); }
+}
+/* Tombol sekunder di dalam kartu & modal: resep kotak dalam agar bentuknya terlihat. */
+:is(.card, .modal) .btn-secondary { background: var(--inset-bg); border: 1.5px solid var(--inset-line); }
+:is(.card, .modal) .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.92); border-color: var(--inset-line-hover); }
+:is(.card, .modal) .btn-secondary.is-danger:hover:not(:disabled) { background: var(--err-soft); border-color: #f3c5bf; }
+@media (max-width: 767.98px) {
+  .list-section > .card-filters .btn-secondary { background: var(--kilau), var(--card-glass); border-color: rgba(255, 255, 255, 0.95); }
+}

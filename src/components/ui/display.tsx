@@ -193,9 +193,9 @@ export function DescCard({ text, place }: { text?: string | null; place: 'top' |
   )
 }
 
-/** Tombol kembali halaman detail (pola MDUNDIG: btn ghost kecil + panah kiri). */
+/** Tombol kembali halaman detail: pil kaca kecil + panah kiri. */
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="btn btn-ghost btn-sm self-start -ml-3"><ArrowLeft size={16} />{children}</Link>
+  return <Link href={href} className="btn back-link"><ArrowLeft size={16} />{children}</Link>
 }
 
 /** Kepala kartu seragam: ikon 18px + judul + keterangan, aksi di kanan (card-header MDUNDIG). */
