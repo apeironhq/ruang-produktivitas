@@ -99,7 +99,17 @@ function TopBar({ user, onToggle }: { user: ShellUser; onToggle: () => void }) {
     const onScroll = () => {
       setScrolled(window.scrollY > 4)
       const h1 = document.querySelector<HTMLElement>('.shell-content h1')
-      const passed = !!h1 && h1.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60)
+      // Judul besar memudar sambil tergulir ke bawah bilah; judul ringkas baru muncul setelah judul besar hilang
+      // (tidak ada dua judul bertumpuk). Di layar lebar judul tidak dipudarkan.
+      let passed = false
+      if (h1) {
+        const restBottom = h1.getBoundingClientRect().bottom + window.scrollY
+        const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, restBottom - 6)))
+        const mobile = window.matchMedia('(max-width: 767.98px)').matches
+        // Lewat variabel CSS di <html> (bukan style elemen milik React) agar tidak bentrok saat hidrasi.
+        document.documentElement.style.setProperty('--title-fade', mobile ? String(1 - p) : '1')
+        passed = mobile ? p >= 1 : h1.getBoundingClientRect().bottom < (bar?.offsetHeight ?? 60)
+      }
       setTitle(passed ? h1!.textContent : null)
       // Halaman detail: tombol kembali ikut menempel di bilah setelah tombol aslinya tergulir keluar.
       const bl = document.querySelector<HTMLAnchorElement>('.page > .back-link:first-child')
