@@ -1002,6 +1002,24 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 .badge-card.locked .badge-name { color: var(--text-body); }
 .badge-medal { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 999px; }
 .badge-name { display: block; font-size: var(--fs-label); font-weight: var(--fw-medium); color: var(--text-heading); }
+.ach-when-m { display: none; }
+@media (max-width: 767.98px) {
+  /* Lencana di ponsel: grid 2 kolom ringkas yang ikut gulir halaman (tanpa gulir di dalam kotak). */
+  .scroll-rows > .badges { max-height: none !important; overflow: visible !important; margin-right: 0; padding-right: 0; }
+  .scroll-rows:has(> .badges) .scroll-rows-hint { display: none; }
+  .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .badge-card { flex-direction: column; gap: 0.55rem; padding: 0.85rem 0.85rem 0.9rem; border-radius: 18px; }
+  .badge-card .badge-medal { width: 38px; height: 38px; }
+  .badge-card .badge-medal svg { width: 18px; height: 18px; }
+  .badge-card > .min-w-0 { width: 100%; }
+  .badge-card .badge-name { line-height: 1.3; }
+  .badge-card .item-sub { font-size: var(--fs-caption); line-height: 1.35; margin-top: 0.15rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .badge-card .badge-earned { margin-top: 0.45rem; max-width: 100%; white-space: nowrap; padding: 0 0.5rem; }
+  .badge-card .badge-earned svg { display: none; }
+  /* Target tercapai: tanggal pindah ke bawah judul agar judul tidak terpotong. */
+  .ach-when { display: none; }
+  .ach-when-m { display: block; margin-top: 0.2rem; }
+}
 
 /* Kepala kartu ber-ikon (card-header h2 di MDUNDIG: ikon 18px + judul + keterangan) */
 .card-header h2 { display: flex; align-items: center; gap: 0.5rem; }

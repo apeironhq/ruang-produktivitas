@@ -139,9 +139,10 @@ export default async function Page({ searchParams }: PageProps<'/pencapaian'>) {
                     <Link href={`/target/${g.id}`} className="min-w-0 flex-1">
                       <span className="item-title block truncate">{g.title}</span>
                       <span className="item-sub block truncate">{n.target} · dimulai {formatDay(g.start_date)}</span>
+                      <span className="item-meta block ach-when-m">Tercapai {formatDateTime(g.achieved_at, tz)}</span>
                     </Link>
                     <span className="text-right">
-                      <span className="item-meta block">{formatDateTime(g.achieved_at, tz)}</span>
+                      <span className="item-meta block ach-when">{formatDateTime(g.achieved_at, tz)}</span>
                       {g.status === 'arsip' && <span className="badge mt-1">Diarsipkan</span>}
                     </span>
                   </li>
