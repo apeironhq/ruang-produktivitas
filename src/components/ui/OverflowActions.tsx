@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Children, useEffect, useRef, useState } from 'react'
 import { MoreHorizontal } from 'lucide-react'
 
 /**
  * Aksi sekunder halaman detail (Ubah, Arsipkan, Hapus…).
  * Desktop: tombol tetap berjajar seperti biasa.
- * Ponsel: masuk ke menu "⋯" di samping tombol utama.
+ * Ponsel: masuk ke menu "⋯" di samping tombol utama (bila hanya satu aksi, tampil langsung tanpa menu).
  * Tombol tetap terpasang (hanya disembunyikan) agar modal/konfirmasi yang dibukanya tidak ikut hilang.
  */
 export function OverflowActions({ children, label = 'Aksi lainnya' }: { children: React.ReactNode; label?: string }) {
@@ -26,6 +26,9 @@ export function OverflowActions({ children, label = 'Aksi lainnya' }: { children
       document.removeEventListener('keydown', onKey)
     }
   }, [open])
+
+  // Hanya satu aksi tambahan (mis. Hapus): tidak perlu menu "⋯" — tampil langsung berdampingan dengan tombol utama.
+  if (Children.toArray(children).length < 2) return <div className="ovf-single">{children}</div>
 
   return (
     <div ref={root} className={`ovf${open ? ' is-open' : ''}`}>
