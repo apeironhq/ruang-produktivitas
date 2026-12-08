@@ -222,10 +222,12 @@ function MobileBottomNav({ pathname }: { pathname: string }) {
   const moreItems = ALL_ITEMS.filter((i) => !BOTTOM_ITEMS.includes(i.href))
   const slots = items.length + 1
   const directIdx = items.findIndex((i) => isActivePath(pathname, i.href))
-  const moreActive = directIdx < 0 && moreItems.some((m) => isActivePath(pathname, m.href))
+  // Pengaturan tidak ada di menu, tapi tetap "di bawah" Lainnya agar menu bawah selalu punya penanda posisi.
+  const inSettings = isActivePath(pathname, '/pengaturan')
+  const moreActive = directIdx < 0 && (inSettings || moreItems.some((m) => isActivePath(pathname, m.href)))
   const active = directIdx >= 0 ? directIdx : moreActive ? items.length : -1
   const BubbleIcon = active < 0 ? null : active === items.length
-    ? (moreItems.find((m) => isActivePath(pathname, m.href))?.icon ?? LayoutGrid)
+    ? (moreItems.find((m) => isActivePath(pathname, m.href))?.icon ?? (inSettings ? Settings : LayoutGrid))
     : items[active]!.icon
   const bubbleKey = active === items.length ? pathname : String(active)
 

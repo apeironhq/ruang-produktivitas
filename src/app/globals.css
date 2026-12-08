@@ -2076,6 +2076,17 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .set-row-chev { flex-shrink: 0; color: var(--text-faint, #98a2b3); }
   .set-row-danger .set-row-icon { color: var(--err); background: color-mix(in srgb, var(--err) 12%, transparent); }
   .set-row-danger .set-row-title { color: var(--err); }
+  /* Baris di dalam kartu pengaturan (Telegram, Pengingat) bukan baris menu: tanpa indentasi tambahan, sejajar isi kartu lain. */
+  .set-body .set-row { padding-left: 0; padding-right: 0; min-height: 0; cursor: auto; }
+  .set-body .set-row:active { background: none; }
+  /* Tombol simpan utama di setiap kartu pengaturan seragam (biru) seperti "Simpan profil". */
+  .settings-main form .btn-secondary[type='submit'] { background: var(--brand); border-color: var(--brand); color: var(--text-inverse); box-shadow: none; }
+  .settings-main form .btn-secondary[type='submit']:active:not(:disabled) { background: var(--brand-active); border-color: var(--brand-active); }
+  /* Perintah bot & nama model memakai huruf yang sama dengan teks lain; dibedakan lewat warna. */
+  .settings-main .cmd-list code, .settings-main .set-desc code, .settings-main .font-mono { font-family: inherit; }
+  .settings-main .cmd-list code { font-size: 1em; font-weight: var(--fw-semibold); color: var(--brand-ink); }
+  /* Lompat ke bagian (#pw-title, #notif-title, …) berhenti di bawah header yang menempel. */
+  .settings-main [id$='-title'] { scroll-margin-top: 84px; }
 }
 @media (max-width: 767.98px) {
   /* Pengaturan: kotak centang jadi sakelar ala Android. */
@@ -2236,6 +2247,8 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
     background: var(--kilau), rgba(255, 255, 255, 0.85); border-color: #fff;
   }
   .choice:has(input:checked) { background: var(--kilau), rgba(255, 255, 255, 0.85); border-color: rgba(18, 121, 154, 0.5); }
+  /* Sakelar on/off (checkbox): statusnya sudah terlihat dari sakelar, kotaknya tetap kaca bertepi putih. Tepi biru hanya untuk pilihan radio. */
+  .choice:has(input[type='checkbox']:checked) { border-color: rgba(255, 255, 255, 0.95); }
   .filter-bar > .filter-toggle[aria-expanded="true"] { color: var(--brand-ink); }
 
   /* Kolom cari: pil kaca, ikon di atas lapisan kaca. */

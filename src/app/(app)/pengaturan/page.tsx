@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: PageProps<'/pengaturan'>) {
     ] },
     { group: 'Notifikasi & asisten', items: [
       { href: '/pengaturan?bagian=notifikasi', icon: <Send size={18} />, tint: 'var(--c-blue)', title: 'Bot Telegram', sub: c ? `Tertaut${c.username ? ` sebagai @${c.username}` : ''}` : 'Belum tertaut' },
-      { href: '/pengaturan?bagian=notifikasi#notif-title', icon: <Bell size={18} />, tint: 'var(--c-peach)', title: 'Pengingat', sub: c ? `Ringkasan pagi ${ns.digest !== false ? ns.digest_time ?? '07:00' : 'mati'} · malam ${ns.evening !== false ? ns.evening_time ?? '19:00' : 'mati'}` : 'Aktif setelah Telegram tertaut' },
+      { href: '/pengaturan?bagian=notifikasi#notif-title', icon: <Bell size={18} />, tint: 'var(--c-peach)', title: 'Pengingat', sub: c ? `Ringkasan pagi ${ns.digest !== false ? ns.digest_time ?? '07:00' : 'mati'} · sore ${ns.evening !== false ? ns.evening_time ?? '19:00' : 'mati'}` : 'Aktif setelah Telegram tertaut' },
       { href: '/pengaturan?bagian=ai', icon: <Sparkles size={18} />, tint: 'var(--c-rose)', title: 'Asisten AI', sub: a ? (a.enabled ? 'Aktif' : 'Nonaktif') : 'Belum diatur' },
     ] },
     { group: 'Data & aplikasi', items: [
