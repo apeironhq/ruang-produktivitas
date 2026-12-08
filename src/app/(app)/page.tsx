@@ -138,7 +138,7 @@ export default async function Page({ searchParams }: PageProps<'/'>) {
   const greet = hour < 11 ? 'Selamat pagi' : hour < 15 ? 'Selamat siang' : hour < 18 ? 'Selamat sore' : 'Selamat malam'
 
   return (
-    <div className="page home">
+    <div className="page home app-sections">
       <div className="page-head">
         <div className="min-w-0">
           <h1>{greet}, {user.displayName}</h1>

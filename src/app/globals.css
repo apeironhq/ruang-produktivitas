@@ -1905,39 +1905,39 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .kpis > .kpi .kpi-progress .bar > span::after { content: ''; position: absolute; right: -4px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--bar-color, var(--brand)); box-shadow: 0 0 0 2px var(--bg-surface); }
 
   /* ---- Bagian Beranda: judul di atas latar, isi tanpa bingkai ---- */
-  .home .panel, .home .home-badges { background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; max-height: none; height: auto; }
-  .home .panel > .panel-head, .home .home-badges > .panel-head { padding: 0 0.15rem 0.65rem; align-items: center; flex-wrap: nowrap; }
-  .home .panel-head h2 { font-size: 1.125rem; margin: 0; }
-  .home .panel-head h2 svg, .home .panel-head .text-caption { display: none; }
-  .home .panel-head > div:first-child { flex: 1 1 auto; }
-  .home .panel > .panel-body { padding: 0; overflow: visible; }
+  .app-sections .panel, .home .home-badges { background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; max-height: none; height: auto; }
+  .app-sections .panel > .panel-head, .home .home-badges > .panel-head { padding: 0 0.15rem 0.65rem; align-items: center; flex-wrap: nowrap; }
+  .app-sections .panel-head h2 { font-size: 1.125rem; margin: 0; }
+  .app-sections .panel-head h2 svg, .app-sections .panel-head .text-caption { display: none; }
+  .app-sections .panel-head > div:first-child { flex: 1 1 auto; }
+  .app-sections .panel > .panel-body { padding: 0; overflow: visible; }
   /* Grafik tetap dalam kartu kaca. */
-  .home .row-2 > .panel > .panel-body { padding: 1rem; border-radius: 22px; background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); }
-  .home .row-2 .panel-head .select { width: auto; }
+  .app-sections .row-2 > .panel > .panel-body { padding: 1rem; border-radius: 22px; background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); }
+  .app-sections .row-2 .panel-head .select { width: auto; }
   /* Daftar: setiap item jadi kartu sendiri. */
-  .home .panel-body > .items, .home .row-3 .panel-body > .items:has(> :nth-child(5)) { gap: 0.55rem; border: 0; margin: 0; padding: 0; }
-  .home .panel-body > .items > .item {
+  .app-sections .panel-body > .items, .app-sections .row-3 .panel-body > .items:has(> :nth-child(5)) { gap: 0.55rem; border: 0; margin: 0; padding: 0; }
+  .app-sections .panel-body > .items > .item {
     padding: 0.8rem 0.95rem; border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 18px;
     background: var(--kilau), var(--card-glass);
   }
-  .home .panel-body > .items > .item .badge { display: none; }
+  .app-sections .panel-body > .items > .item .badge { display: none; }
   /* Target aktif: cincin persen di kanan menggantikan bilah & angka persen. */
   .home .home-goals .items > .item { align-items: center; gap: 0.85rem; }
   .home .home-goals .item-ring { display: block; flex-shrink: 0; }
   .home .home-goals .item-ring .prog-ring-label { font-size: 0.6875rem; font-weight: var(--fw-semibold); }
   .home .home-goals .items > .item .bar, .home .home-goals .items > .item .item-meta { display: none; }
   .home .home-goals .items > .item .item-sub { margin-top: 0.2rem; }
-  .home .panel-body > .empty { border-radius: 22px; background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); }
-  .home .panel-foot { border-top: 0; padding: 0.7rem 0.25rem 0; margin-top: 0.15rem; }
+  .app-sections .panel-body > .empty { border-radius: 22px; background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); }
+  .app-sections .panel-foot { border-top: 0; padding: 0.7rem 0.25rem 0; margin-top: 0.15rem; }
   .home .home-badges .badge-strip { padding-left: 0; padding-right: 0; }
   /* Lencana: carousel yang menembus tepi layar, kartu senada dengan item lain. */
   .home .home-badges .badge-strip { margin: 0 -1rem; padding: 0.1rem 1rem 0.25rem; scroll-padding-inline: 1rem; }
   .home .home-badges .badge-chip { border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 18px; background: var(--kilau), var(--card-glass); }
   /* Item: judul tebal, waktu lebih kecil & redup. */
-  .home .panel-body > .items > .item .item-title { font-weight: var(--fw-semibold); }
-  .home .panel-body > .items > .item .item-meta { font-size: 0.75rem; }
+  .app-sections .panel-body > .items > .item .item-title { font-weight: var(--fw-semibold); }
+  .app-sections .panel-body > .items > .item .item-meta { font-size: 0.75rem; }
   /* Pemilih rentang grafik: pil ringkas, bukan kolom isian penuh. */
-  .home .row-2 .panel-head .select { height: 34px; padding-top: 0; padding-bottom: 0; font-size: var(--fs-label); border-radius: 999px; background-color: rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(255, 255, 255, 0.95); }
+  .app-sections .row-2 .panel-head .select { height: 34px; padding-top: 0; padding-bottom: 0; font-size: var(--fs-label); border-radius: 999px; background-color: rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(255, 255, 255, 0.95); }
 }
 
 /* ---- Halaman daftar: kartu proyek/target/belajar pakai cincin progres; baris daftar jadi kartu terpisah ---- */
@@ -1998,9 +1998,30 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
 @media (max-width: 767.98px) {
   /* Jumlah kartu angka ganjil → kartu terakhir selebar layar (tanpa ruang kosong). */
   .kpis:not(.kpis-money) > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+  /* Kartu uang: kartu pertama sudah selebar layar → kartu terakhir di posisi genap juga dibuat penuh. */
+  .kpis-money > .kpi:last-child:nth-child(even) { grid-column: 1 / -1 !important; }
+  .app-sections .panel-body > .items-scroll { max-height: none; overflow: visible; }
 }
 @media (max-width: 767.98px) {
   .page-head > .detail-actions { flex: 1 1 100%; width: 100%; }
   /* Menu ⋯ terbuka: naikkan barisnya di atas kartu berikutnya (kartu kaca membentuk stacking context sendiri). */
   .page-head:has(.ovf.is-open) { position: relative; z-index: 20; }
+}
+
+/* ---- Ponsel: kalender bulan & daftar bergulir ala aplikasi ---- */
+@media (max-width: 767.98px) {
+  /* Kalender bulan: tanpa garis tabel; angka di tengah, hari ini lingkaran penuh, terpilih lingkaran lembut, acara jadi titik. */
+  .cal { border-top: 0; row-gap: 0.15rem; }
+  .cal-dow { background: none; border-bottom: 0; padding: 0.35rem 0 0.5rem; letter-spacing: 0; text-transform: none; font-size: 0.75rem; }
+  .cal-day { min-height: 54px; padding: 0.2rem 0; border: 0 !important; align-items: center; gap: 0.2rem; background: none !important; border-radius: 14px; }
+  .cal-day.out .cal-num { color: var(--text-faint); opacity: 0.6; }
+  .cal-num { width: 34px; height: 34px; font-size: 0.875rem; }
+  .cal-day.sel .cal-num { box-shadow: none; background: var(--brand-soft, rgba(18, 121, 154, 0.12)); color: var(--brand-ink); font-weight: var(--fw-semibold); }
+  .cal-day.today .cal-num { background: var(--brand); color: #fff; font-weight: var(--fw-semibold); }
+  .cal-evs { justify-content: center; }
+  .cal .cal-ev { width: 5px; height: 5px; }
+
+  /* Daftar yang bergulir di dalam kartu: batang gulir disembunyikan (tepi memudar sudah jadi penanda). */
+  .items-scroll, .scroll-rows, .scroll-rows > * { scrollbar-width: none; }
+  .items-scroll::-webkit-scrollbar, .scroll-rows::-webkit-scrollbar, .scroll-rows > *::-webkit-scrollbar { display: none; }
 }

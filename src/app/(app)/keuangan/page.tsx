@@ -67,7 +67,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan'>) {
   const label = monthLabel(month)
 
   return (
-    <div className="page">
+    <div className="page app-sections">
       <PageHead title="Keuangan" description="Rekening, pemasukan, pengeluaran, transfer, dan anggaran — saldo dihitung dari transaksi."
         actions={accounts.length ? <TransactionButton accounts={accounts} categories={categories} today={today} /> : <AccountButton />} />
       <FinanceTabs />
@@ -115,7 +115,7 @@ export default async function Page({ searchParams }: PageProps<'/keuangan'>) {
               <div className="panel-head"><div><h2 id="recent-title"><Receipt size={18} />Transaksi terbaru</h2><p className="text-caption">Semua rekening</p></div><Link href="/keuangan/transaksi" className="link-sm">Lihat semua</Link></div>
               <div className="panel-body">
                 {recent.length === 0 ? <EmptyState title="Belum ada transaksi" description="Catat pemasukan atau pengeluaran pertama Anda." className="fill" /> : (
-                  <ul className="items items-scroll">{recent.map((t) => (
+                  <ul className="items items-scroll limit-list">{recent.map((t) => (
                     <li key={t.id} className="item">
                       <span className="min-w-0 flex-1">
                         <span className="item-title block truncate">{txTitle(t, catName, accName)}</span>
