@@ -2025,3 +2025,47 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .items-scroll, .scroll-rows, .scroll-rows > * { scrollbar-width: none; }
   .items-scroll::-webkit-scrollbar, .scroll-rows::-webkit-scrollbar, .scroll-rows > *::-webkit-scrollbar { display: none; }
 }
+
+/* ---- Pengaturan ala Android: beranda pengaturan (ponsel) ---- */
+.settings-home, .settings-page > .back-link { display: none; }
+@media (max-width: 767.98px) {
+  .settings-page > .back-link { display: inline-flex; }
+  .settings-page:not(.has-section) .settings-layout { display: none; }
+  .settings-page.has-section .settings-nav { display: none; }
+  .settings-page .page-head .text-caption { display: none; }
+
+  .settings-home { display: flex; flex-direction: column; gap: 1.1rem; }
+  .set-profile { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.05rem; border-radius: 22px; border: 1.5px solid rgba(255, 255, 255, 0.95); background: var(--kilau), var(--card-glass); color: var(--text-muted); }
+  .set-profile .avatar { width: 52px; height: 52px; font-size: 1.25rem; font-weight: var(--fw-semibold); background: var(--brand); color: #fff; }
+  .set-profile-name { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--text-heading); }
+  .set-profile-sub { font-size: var(--fs-caption); color: var(--text-muted); margin-top: 0.1rem; }
+
+  .set-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  .set-group-title { margin: 0; padding: 0 0.25rem; font-size: 0.8125rem; font-weight: var(--fw-semibold); color: var(--brand-ink); letter-spacing: 0.01em; }
+  .set-list { display: flex; flex-direction: column; border-radius: 22px; border: 1.5px solid rgba(255, 255, 255, 0.95); background: var(--kilau), var(--card-glass); overflow: hidden; }
+  .set-row { display: flex; align-items: center; gap: 0.85rem; width: 100%; min-height: 64px; padding: 0.7rem 0.95rem; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; transition: background var(--dur) var(--ease); }
+  .set-row + .set-row { border-top: 1px solid rgba(2, 48, 71, 0.06); }
+  .set-row:active { background: rgba(255, 255, 255, 0.7); }
+  .set-row-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 14px; }
+  .set-row-title { font-size: 0.9375rem; font-weight: var(--fw-medium); color: var(--text-heading); }
+  .set-row-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem; }
+  .set-row-chev { flex-shrink: 0; color: var(--text-faint, #98a2b3); }
+  .set-row-danger .set-row-icon { color: var(--err); background: color-mix(in srgb, var(--err) 12%, transparent); }
+  .set-row-danger .set-row-title { color: var(--err); }
+}
+@media (max-width: 767.98px) {
+  /* Pengaturan: kotak centang jadi sakelar ala Android. */
+  .settings-page input[type="checkbox"] {
+    -webkit-appearance: none; appearance: none; position: relative; flex-shrink: 0; width: 42px; height: 24px; margin: 0; border-radius: 999px;
+    background: rgba(2, 48, 71, 0.16); cursor: pointer; transition: background var(--dur) var(--ease);
+  }
+  .settings-page input[type="checkbox"]::after {
+    content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgba(2, 48, 71, 0.25); transition: transform var(--dur) var(--ease);
+  }
+  .settings-page input[type="checkbox"]:checked { background: var(--brand); }
+  .settings-page input[type="checkbox"]:checked::after { transform: translateX(18px); }
+  .settings-page input[type="checkbox"]:disabled { opacity: 0.5; }
+  .settings-page input[type="checkbox"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .settings-page .set-check { gap: 0.6rem; }
+}

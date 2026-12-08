@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Bell, Download, Info, KeyRound, Send, Smartphone, Sparkles, User } from 'lucide-react'
-import { PageHead, SectionHead } from '@/components/ui/display'
+import { Bell, ChevronRight, Download, Info, KeyRound, LogOut, Send, Smartphone, Sparkles, User } from 'lucide-react'
+import { BackLink, PageHead, SectionHead } from '@/components/ui/display'
+import { signOut } from '@/app/auth-actions'
 import { formatDateTime } from '@/lib/format'
 import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import { botUsername, telegramConfigured } from '@/lib/telegram'
@@ -38,9 +39,62 @@ export default async function Page({ searchParams }: PageProps<'/pengaturan'>) {
   const c = conn.data
   const a = ai.data?.key_secret_id ? ai.data : null
 
+  // Ponsel: tanpa ?bagian → layar beranda pengaturan ala Android (kartu profil + daftar baris); dengan ?bagian → isi bagian + tombol kembali.
+  const rows: { group: string; items: { href: string; icon: React.ReactNode; tint: string; title: string; sub: string }[] }[] = [
+    { group: 'Akun', items: [
+      { href: '/pengaturan?bagian=akun', icon: <User size={18} />, tint: 'var(--c-blue)', title: 'Profil', sub: `Nama & zona waktu · ${user.timezone || 'Asia/Jakarta'}` },
+      { href: '/pengaturan?bagian=akun#pw-title', icon: <KeyRound size={18} />, tint: 'var(--c-lilac)', title: 'Password', sub: 'Ganti password akun' },
+    ] },
+    { group: 'Notifikasi & asisten', items: [
+      { href: '/pengaturan?bagian=notifikasi', icon: <Send size={18} />, tint: 'var(--c-blue)', title: 'Bot Telegram', sub: c ? `Tertaut${c.username ? ` sebagai @${c.username}` : ''}` : 'Belum tertaut' },
+      { href: '/pengaturan?bagian=notifikasi#notif-title', icon: <Bell size={18} />, tint: 'var(--c-peach)', title: 'Pengingat', sub: c ? `Ringkasan pagi ${ns.digest !== false ? ns.digest_time ?? '07:00' : 'mati'} · malam ${ns.evening !== false ? ns.evening_time ?? '19:00' : 'mati'}` : 'Aktif setelah Telegram tertaut' },
+      { href: '/pengaturan?bagian=ai', icon: <Sparkles size={18} />, tint: 'var(--c-rose)', title: 'Asisten AI', sub: a ? (a.enabled ? 'Aktif' : 'Nonaktif') : 'Belum diatur' },
+    ] },
+    { group: 'Data & aplikasi', items: [
+      { href: '/pengaturan?bagian=akun#exp-title', icon: <Download size={18} />, tint: 'var(--ok)', title: 'Ekspor data', sub: 'Unduh seluruh data dalam file JSON' },
+      { href: '/pengaturan?bagian=akun#app-title', icon: <Smartphone size={18} />, tint: 'var(--c-blue)', title: 'Aplikasi', sub: 'Pasang di layar utama' },
+    ] },
+  ]
+
   return (
-    <div className="page">
+    <div className={`page settings-page${raw ? ' has-section' : ''}`}>
+      {raw && <BackLink href="/pengaturan">Pengaturan</BackLink>}
       <PageHead title="Pengaturan" description="Akun, Telegram & pengingat, dan Asisten AI." />
+      {!raw && (
+        <div className="settings-home">
+          <Link href="/pengaturan?bagian=akun" className="set-profile">
+            <span className="avatar" aria-hidden="true">{(user.displayName || user.email || '?').charAt(0).toUpperCase()}</span>
+            <span className="min-w-0 flex-1">
+              <span className="set-profile-name block truncate">{user.displayName || 'Tanpa nama'}</span>
+              <span className="set-profile-sub block truncate">{user.email}</span>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+          {rows.map((g) => (
+            <section key={g.group} className="set-group" aria-label={g.group}>
+              <h2 className="set-group-title">{g.group}</h2>
+              <div className="set-list">
+                {g.items.map((it) => (
+                  <Link key={it.title} href={it.href} className="set-row">
+                    <span className="set-row-icon" style={{ color: it.tint, background: `color-mix(in srgb, ${it.tint} 14%, transparent)` }} aria-hidden="true">{it.icon}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="set-row-title block">{it.title}</span>
+                      <span className="set-row-sub block truncate">{it.sub}</span>
+                    </span>
+                    <ChevronRight size={18} className="set-row-chev" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ))}
+          <form action={signOut} className="set-list">
+            <button type="submit" className="set-row set-row-danger">
+              <span className="set-row-icon" aria-hidden="true"><LogOut size={18} /></span>
+              <span className="set-row-title flex-1 text-left">Keluar</span>
+            </button>
+          </form>
+        </div>
+      )}
       <div className="settings-layout">
         <TabNav className="settings-nav" aria-label="Bagian pengaturan">
           {SECTIONS.map((s) => {
