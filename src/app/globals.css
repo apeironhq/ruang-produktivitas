@@ -2243,7 +2243,9 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
    background-attachment: fixed memaksa seluruh layar dicat ulang di setiap frame gulir. Wash dipindah ke ::before
    yang position: fixed — dikomposit sekali oleh GPU, tampilannya sama. */
 @media (max-width: 767.98px) {
-  .shell-main { background: none; }
+  /* .shell ikut transparan: latarnya dicat di atas lapisan z-index:-1, jadi wash tertutup kalau dibiarkan. */
+  .shell, .shell-main, .shell-scroll { background: none; }
+  body { background-color: var(--bg-page); }
   .shell-main::before {
     content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background-color: var(--bg-page); background-image: var(--wash);
@@ -2426,4 +2428,18 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   }
+}
+
+/* ---------- Ponsel: layar Cari ----------
+   Lembar cari layar penuh diberi latar halaman yang padat (sebelumnya transparan → avatar tembus di bawah tombol ×),
+   dan daftar hasil jadi kartu kaca setinggi isinya — bukan panel buram sepanjang layar. */
+@media (max-width: 767.98px) {
+  .topbar .search-box.is-open { background-color: var(--bg-page); background-image: var(--wash); }
+  .topbar .search-box.is-open .search-pop {
+    flex: 0 1 auto; max-height: calc(100dvh - 6rem); overflow-y: auto; padding: 0.35rem;
+    background: var(--kilau), var(--card-glass); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 18px;
+    box-shadow: 0 6px 16px -12px rgba(2, 48, 71, 0.25);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .topbar .search-box.is-open .search-pop:empty { display: none; }
 }
