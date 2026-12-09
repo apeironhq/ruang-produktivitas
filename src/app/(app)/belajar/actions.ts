@@ -53,6 +53,17 @@ export async function deleteSubject(id: string): Promise<ActionState> {
   return ok('Bidang belajar dihapus.')
 }
 
+export async function setSubjectStatus(id: string, status: string, from?: string): Promise<ActionState> {
+  const p = z.object({ id: zUuid, status: z.enum(['aktif', 'selesai', 'arsip']) }).safeParse({ id, status })
+  if (!p.success) return fail('Status tidak valid.')
+  const supabase = await createClient()
+  const { error } = await supabase.from('learning_subjects').update({ status: p.data.status }).eq('id', p.data.id)
+  if (error) return dbError(error)
+  revalidateLearning(p.data.id)
+  const s = p.data.status
+  return ok(s === 'arsip' ? 'Bidang belajar diarsipkan.' : from === 'arsip' ? 'Bidang belajar dikembalikan dari arsip.' : 'Status bidang belajar diperbarui.')
+}
+
 // ---------- Modul ----------
 export async function addModules(_: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = parseForm(z.object({ subject_id: zUuid, titles: zText(8000, 'Nama modul') }), formData)

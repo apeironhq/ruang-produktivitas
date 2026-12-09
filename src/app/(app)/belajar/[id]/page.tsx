@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BookOpen, Clock, ExternalLink, Library, ListChecks, Target, Trash2 } from 'lucide-react'
-import { ConfirmButton } from '@/components/ui/actions'
+import { Archive, ArchiveRestore, BookOpen, Clock, ExternalLink, Library, ListChecks, Target, Trash2 } from 'lucide-react'
+import { ActionButton, ConfirmButton } from '@/components/ui/actions'
 import { BackLink, DescCard, DetailTitle, EmptyState, KpiCard, ProgressBar, SectionHead, tint } from '@/components/ui/display'
 import { addDays, todayIn } from '@/lib/dates'
 import { formatDay, formatDuration, formatNumber } from '@/lib/format'
@@ -10,7 +10,7 @@ import { SOURCE_TYPE, SUBJECT_STATUS } from '@/lib/labels'
 import { createClient, getCurrentUser } from '@/lib/supabase/server'
 import type { Module, Option, Session, Source, Subject } from '@/lib/types'
 import { hrefWith, str } from '@/lib/url'
-import { deleteSession, deleteSource, deleteSubject } from '../actions'
+import { deleteSession, deleteSource, deleteSubject, setSubjectStatus } from '../actions'
 import { AddModulesButton, EditSessionButton, EditSubjectButton, ModuleList, SessionButton, SourceButton } from '../LearningForms'
 import { OverflowActions } from '@/components/ui/OverflowActions'
 
@@ -77,8 +77,11 @@ export default async function Page({ params, searchParams }: PageProps<'/belajar
           ]} />
         <div className="control-row detail-actions">
           <SessionButton subjects={bundle} defaultSubjectId={subject.id} today={today} />
+          <EditSubjectButton initial={{ id: subject.id, title: subject.title, description: subject.description, goal_id: subject.goal_id, status: subject.status }} goals={goalOptions} />
           <OverflowActions>
-            <EditSubjectButton initial={{ id: subject.id, title: subject.title, description: subject.description, goal_id: subject.goal_id, status: subject.status }} goals={goalOptions} />
+            {subject.status === 'arsip'
+              ? <ActionButton action={setSubjectStatus.bind(null, subject.id, 'aktif', 'arsip')} undo={setSubjectStatus.bind(null, subject.id, 'arsip')}><ArchiveRestore size={16} />Kembalikan</ActionButton>
+              : <ActionButton action={setSubjectStatus.bind(null, subject.id, 'arsip')} undo={setSubjectStatus.bind(null, subject.id, subject.status)} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
             <ConfirmButton action={deleteSubject.bind(null, subject.id)} redirect="/belajar" title="Hapus bidang belajar?"
               message={`"${subject.title}" beserta modul, sumber, dan seluruh riwayat sesinya akan dihapus permanen.`}
               className="btn btn-secondary btn-icon is-danger" ariaLabel="Hapus bidang"><Trash2 size={16} /></ConfirmButton>
