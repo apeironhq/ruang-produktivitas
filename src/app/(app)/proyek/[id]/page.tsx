@@ -69,13 +69,11 @@ export default async function Page({ params }: PageProps<'/proyek/[id]'>) {
             goal ? <Link href={`/target/${goal.id}`} className="inline-flex items-center gap-1"><Target size={13} aria-hidden="true" />{goal.title}</Link> : null,
           ]} />
         <div className="control-row detail-actions">
-          {p.status === 'arsip'
-            ? <ActionButton action={setProjectStatus.bind(null, p.id, 'aktif', 'arsip')} undo={setProjectStatus.bind(null, p.id, 'arsip')}><ArchiveRestore size={16} />Kembalikan</ActionButton>
-            : p.status === 'selesai'
-            ? <ActionButton action={setProjectStatus.bind(null, p.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>
-            : <ActionButton action={setProjectStatus.bind(null, p.id, 'selesai')} className="btn btn-primary"><Check size={16} />Tandai selesai</ActionButton>}
+          {p.status !== 'arsip' && p.status !== 'selesai' && <ActionButton action={setProjectStatus.bind(null, p.id, 'selesai')} className="btn btn-primary"><Check size={16} />Tandai selesai</ActionButton>}
+          <EditProjectButton goals={options.goals} initial={{ id: p.id, title: p.title, description: p.description, status: p.status, goal_id: p.goal_id, start_date: p.start_date ?? '', due_date: p.due_date ?? '' }} />
           <OverflowActions>
-            <EditProjectButton goals={options.goals} initial={{ id: p.id, title: p.title, description: p.description, status: p.status, goal_id: p.goal_id, start_date: p.start_date ?? '', due_date: p.due_date ?? '' }} />
+            {p.status === 'arsip' && <ActionButton action={setProjectStatus.bind(null, p.id, 'aktif', 'arsip')} undo={setProjectStatus.bind(null, p.id, 'arsip')}><ArchiveRestore size={16} />Kembalikan</ActionButton>}
+            {p.status === 'selesai' && <ActionButton action={setProjectStatus.bind(null, p.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>}
             {p.status !== 'arsip' && <ActionButton action={setProjectStatus.bind(null, p.id, 'arsip')} undo={setProjectStatus.bind(null, p.id, p.status)} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
             <ConfirmButton action={deleteProject.bind(null, p.id)} redirect="/proyek" title="Hapus proyek?"
               message={`"${p.title}" beserta tahapannya dihapus. Tugas dan catatan yang tertaut tetap ada, hanya tautannya dilepas.`}

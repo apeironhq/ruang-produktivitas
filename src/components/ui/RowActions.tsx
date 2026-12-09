@@ -32,6 +32,7 @@ export interface Item { key: string; label: string; icon: React.ReactNode; dange
 
 export function ActionMenu({ items, label }: { items: Item[]; label: string }) {
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(false)
   const root = useRef<HTMLDivElement | null>(null)
   useBackClose(open, () => setOpen(false))
   useEffect(() => {
@@ -50,11 +51,16 @@ export function ActionMenu({ items, label }: { items: Item[]; label: string }) {
         ))}
       </div>
       <div className="row-actions-more relative">
-        <button type="button" className="row-act" aria-haspopup="menu" aria-expanded={open} aria-label={`Aksi untuk ${label}`} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className="row-act" aria-haspopup="menu" aria-expanded={open} aria-label={`Aksi untuk ${label}`} onClick={(e) => {
+            // Dekat bawah layar (menu bawah & tombol +) → buka ke atas agar tidak tertutup.
+            const r = e.currentTarget.getBoundingClientRect()
+            setUp(window.innerHeight - r.bottom < 360 && r.top > 220)
+            setOpen((v) => !v)
+          }}>
           <MoreHorizontal size={18} />
         </button>
         {open && (
-          <div className="menu row-menu" role="menu">
+          <div className={`menu row-menu${up ? ' is-up' : ''}`} role="menu">
             {items.map((it) => (
               <button key={it.key} type="button" role="menuitem" className={`menu-item${it.danger ? ' menu-item-danger' : it.warn ? ' menu-item-warn' : ''}`} onClick={() => { setOpen(false); it.onSelect() }}>
                 {it.icon}<span className="menu-label">{it.label}</span>

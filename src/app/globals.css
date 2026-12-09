@@ -1250,6 +1250,11 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
 .row-act.danger:hover { background: var(--err-soft); color: var(--err); }
 .row-act.warn:hover { background: var(--accent-soft); color: var(--accent-ink); }
 .row-menu { min-width: 170px; }
+/* Menu ⋮ di atas tombol mengambang; baris dekat bawah layar → menu membuka ke atas. */
+@media (max-width: 767.98px) {
+  .row-menu { z-index: calc(var(--z-sidebar) - 10); }
+  .row-menu.is-up { top: auto; bottom: calc(100% + 6px); }
+}
 .row-menu .menu-item { color: var(--text-body); }
 .row-menu .menu-item svg { color: var(--text-muted); flex-shrink: 0; }
 .task-row .row-actions { margin: -4px -8px -4px 0; }
@@ -1616,7 +1621,8 @@ a.item-link:hover { background: rgba(255, 255, 255, 0.7); }
   }
   .page-actions > .btn-primary svg { width: 24px; height: 24px; }
   /* Notifikasi & konten terakhir tidak tertutup tombol mengambang. */
-  body:has(.page-actions > .btn-primary) .toast-host { right: calc(1rem + 68px); }
+  /* Notifikasi selebar layar, tepat di atas tombol mengambang (tidak menyempit di sampingnya). */
+  body:has(.page-actions > .btn-primary) .toast-host { bottom: calc(212px + env(safe-area-inset-bottom)); }
   .shell-scroll:has(.page-actions > .btn-primary) { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
 
   /* Beranda: 4 kartu angka tetap paling atas, lalu agenda hari ini; grafik & lencana di bawah. */
@@ -1754,7 +1760,7 @@ a.month-nav-label { min-width: 0; }
   .speed-dial.is-open .speed-dial-items > .btn:nth-last-child(2) { transition-delay: 0.05s; }
   .speed-dial.is-open .speed-dial-items > .btn:nth-last-child(3) { transition-delay: 0.1s; }
 
-  body:has(.page-actions > .speed-dial) .toast-host { right: calc(1rem + 68px); }
+  body:has(.page-actions > .speed-dial) .toast-host { bottom: calc(212px + env(safe-area-inset-bottom)); }
   .shell-scroll:has(.page-actions > .speed-dial) { padding-bottom: calc(196px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 767.98px) and (prefers-reduced-motion: reduce) {
@@ -2017,6 +2023,8 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   /* Tombol ikon saja (Hapus) diberi teks dari aria-label-nya di dalam menu. */
   .ovf-menu .btn-icon { width: 100%; }
   .ovf-menu .btn-icon::after { content: attr(aria-label); }
+  /* Label seragam "Hapus" (judul dialognya sudah menyebut apa yang dihapus). */
+  .ovf-menu .btn-icon.is-danger::after { content: 'Hapus'; }
   .ovf.is-open { z-index: var(--z-dropdown); }
 }
 @media (max-width: 767.98px) {
@@ -2342,6 +2350,7 @@ details.disclosure, .form-more, .tg-linked, .ai-examples li, .stat-tile, .board-
   .page:has(> .back-link:first-child) .detail-actions > .btn-primary svg { width: 24px; height: 24px; }
   .page:has(> .back-link:first-child) .detail-actions > .btn-primary:active { transform: scale(0.96); }
   .page:has(> .back-link:first-child):has(.detail-actions > .btn-primary) { padding-bottom: 5rem; }
+  body:has(.page > .back-link:first-child ~ .page-head .detail-actions > .btn-primary) .toast-host { bottom: calc(212px + env(safe-area-inset-bottom)); }
 
   /* Info di bawah judul: cip yang bisa digeser. */
   .page:has(> .back-link:first-child) .detail-meta {

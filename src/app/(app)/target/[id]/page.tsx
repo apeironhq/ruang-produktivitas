@@ -86,8 +86,8 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
           {goal.status === 'aktif' && manual && !binary && <ContributionButton goalId={goal.id} metric={goal.metric_type} today={today} direction={goal.direction} />}
           {goal.status === 'aktif' && alokasi && <AllocationButton goalId={goal.id} accounts={activeAccounts} today={today} held={held} />}
           {goal.status === 'aktif' && manual && binary &&<ActionButton action={markBinaryDone.bind(null, goal.id)} className="btn btn-primary"><Check size={16} />Tandai tercapai</ActionButton>}
+          <EditGoalButton initial={initial} />
           <OverflowActions>
-            <EditGoalButton initial={initial} />
             {goal.status === 'arsip'
               ? <ActionButton action={setGoalStatus.bind(null, goal.id, 'aktif', 'arsip')} undo={setGoalStatus.bind(null, goal.id, 'arsip')}><ArchiveRestore size={16} />Kembalikan</ActionButton>
               : goal.status === 'tercapai'
