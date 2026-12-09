@@ -13,13 +13,15 @@ export function useRunAction() {
   const [pending, start] = useTransition()
   const toast = useToast()
   const router = useRouter()
-  function run(fn: () => Promise<ActionState>, opts: { silent?: boolean; redirect?: string; onDone?: () => void } = {}) {
+  function run(fn: () => Promise<ActionState>, opts: { silent?: boolean; redirect?: string; onDone?: () => void; undo?: () => Promise<ActionState> } = {}) {
     start(async () => {
       try {
         const res = await fn()
         if (!res) return
         if (res.ok) {
-          if (!opts.silent) toast.success(res.message)
+          const undo = opts.undo
+          if (undo) toast.withUndo(res.message, { onUndo: () => { undo().then((r) => { if (r?.ok) router.refresh(); else toast.error(r?.message ?? 'Gagal mengurungkan. Coba lagi.') }).catch(() => toast.error('Koneksi bermasalah. Coba lagi.')) } })
+          else if (!opts.silent) toast.success(res.message)
           opts.onDone?.()
           if (opts.redirect) router.push(opts.redirect)
         } else {
@@ -65,13 +67,15 @@ export function useOptimisticToggle(value: boolean) {
 }
 
 /** Tombol yang menjalankan aksi langsung (mis. arsipkan). */
-export function ActionButton({ action, children, className = 'btn btn-secondary', silent, redirect, title, ariaLabel }: {
+export function ActionButton({ action, undo, children, className = 'btn btn-secondary', silent, redirect, title, ariaLabel }: {
   action: () => Promise<ActionState>; children: React.ReactNode; className?: string; silent?: boolean; redirect?: string; title?: string; ariaLabel?: string
+  /** Aksi kebalikan (mis. batal arsip): bila ada, toast-nya bertombol "Urungkan". */
+  undo?: () => Promise<ActionState>
 }) {
   const { pending, run } = useRunAction()
   return (
     <button type="button" className={className} disabled={pending} aria-busy={pending} title={title} aria-label={ariaLabel}
-      onClick={() => run(action, { silent, redirect })}>
+      onClick={() => run(action, { silent, redirect, undo })}>
       {pending ? <span className="spinner" aria-hidden="true" /> : null}
       {children}
     </button>

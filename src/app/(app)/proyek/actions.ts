@@ -47,14 +47,15 @@ export async function saveProject(_: ActionState, formData: FormData): Promise<A
   return ok('Proyek dibuat.', data.id)
 }
 
-export async function setProjectStatus(id: string, status: string): Promise<ActionState> {
+export async function setProjectStatus(id: string, status: string, from?: string): Promise<ActionState> {
   const p = z.object({ id: zUuid, status: z.enum(STATUSES) }).safeParse({ id, status })
   if (!p.success) return fail('Status tidak valid.')
   const supabase = await createClient()
   const { error } = await supabase.from('projects').update({ status: p.data.status }).eq('id', p.data.id)
   if (error) return dbError(error)
   revalidateProjects(p.data.id)
-  return ok(p.data.status === 'selesai' ? 'Proyek ditandai selesai.' : 'Status proyek diperbarui.')
+  const s = p.data.status
+  return ok(s === 'arsip' ? 'Proyek diarsipkan.' : s === 'selesai' ? 'Proyek ditandai selesai.' : from === 'arsip' ? 'Proyek dikembalikan dari arsip.' : 'Status proyek diperbarui.')
 }
 
 export async function deleteProject(id: string): Promise<ActionState> {

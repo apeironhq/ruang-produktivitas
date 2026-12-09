@@ -11,6 +11,7 @@ import { hrefWith, str } from '@/lib/url'
 import { deleteHabit, setHabitArchived } from './actions'
 import { CheckTodayButton, DayDot, HabitRowActions, NewHabitButton } from './HabitForms'
 import { TabNav } from '@/components/ui/TabNav'
+import { RemovableRow } from '@/components/ui/RowActions'
 
 export const metadata: Metadata = { title: 'Kebiasaan' }
 
@@ -81,7 +82,7 @@ export default async function Page({ searchParams }: PageProps<'/kebiasaan'>) {
               const s = stats.get(h.id)!
               const weekly = h.frequency === 'mingguan'
               return (
-                <li key={h.id} className="habit-row">
+                <RemovableRow key={h.id} className="habit-row">
                   <CheckTodayButton habitId={h.id} name={h.name} today={today} done={s.doneToday} />
                   <div className="min-w-0 flex-1">
                     <span className="item-title block truncate">{h.name}</span>
@@ -102,9 +103,9 @@ export default async function Page({ searchParams }: PageProps<'/kebiasaan'>) {
                     {s.last7.map((d) => <DayDot key={d.day} habitId={h.id} day={d.day} label={dayLabel(d.day)} done={d.done} isToday={d.day === today} />)}
                   </div>
                   <HabitRowActions initial={{ id: h.id, name: h.name, description: h.description, frequency: h.frequency, times_per_week: h.times_per_week }}
-                    archived={h.is_archived} onArchive={setHabitArchived.bind(null, h.id, !h.is_archived)} onDelete={deleteHabit.bind(null, h.id)}
-                    deleteMessage={`"${h.name}" beserta ${s.total} check-in-nya dihapus permanen. Pilih Arsipkan bila hanya ingin berhenti sementara.`} />
-                </li>
+                    archived={h.is_archived} onArchive={setHabitArchived.bind(null, h.id, !h.is_archived)} onUnarchive={setHabitArchived.bind(null, h.id, h.is_archived)}
+                    onDelete={deleteHabit.bind(null, h.id)} />
+                </RemovableRow>
               )
             })}
           </ul>

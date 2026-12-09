@@ -1,5 +1,6 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Trash2 } from 'lucide-react'
 import { ConfirmButton } from '@/components/ui/actions'
+import { RemovableRow } from '@/components/ui/RowActions'
 import { formatDay, formatRupiah } from '@/lib/format'
 import type { TxRow } from '@/lib/finance'
 import type { AccountWithBalance, Category } from '@/lib/types'
@@ -51,7 +52,7 @@ export function TxTable({ rows, accounts, categories, allAccounts }: { rows: TxR
       {rows.map((r) => {
         const meta = [formatDay(r.occurred_on, { day: 'numeric', month: 'short' }), r.kind === 'transfer' ? 'Transfer' : r.note && r.category_id ? cat.get(r.category_id) : null, r.kind === 'transfer' ? null : acc.get(r.account_id)].filter(Boolean).join(' · ')
         return (
-          <li key={r.id} className="tx-row">
+          <RemovableRow key={r.id} className="tx-row">
             <span className="act-icon" style={{ color: ICON[r.kind].color, background: `color-mix(in srgb, ${ICON[r.kind].color} 10%, transparent)` }} aria-hidden="true">{ICON[r.kind].icon}</span>
             <span className="tx-main">
               <span className="item-title block truncate">{txTitle(r, cat, acc)}</span>
@@ -60,9 +61,9 @@ export function TxTable({ rows, accounts, categories, allAccounts }: { rows: TxR
             <span className="tx-side">
               <TxAmount r={r} />
               <span className="tx-acts"><TxRowActions label={txTitle(r, cat, acc)} initial={initial(r)} accounts={editAccounts} categories={categories}
-                onDelete={deleteTransaction.bind(null, r.id, r.transfer_group_id)} deleteTitle={delTitle(r)} deleteMessage={delMsg(r)} /></span>
+                onDelete={deleteTransaction.bind(null, r.id, r.transfer_group_id)} deletedMessage={r.kind === 'transfer' ? 'Transfer dihapus.' : 'Transaksi dihapus.'} /></span>
             </span>
-          </li>
+          </RemovableRow>
         )
       })}
     </ul>

@@ -54,7 +54,7 @@ export async function setHabitArchived(id: string, archived: boolean): Promise<A
   const { error } = await supabase.from('habits').update({ is_archived: archived }).eq('id', id)
   if (error) return dbError(error)
   revalidateHabits()
-  return ok(archived ? 'Kebiasaan diarsipkan.' : 'Kebiasaan diaktifkan kembali.')
+  return ok(archived ? 'Kebiasaan diarsipkan.' : 'Kebiasaan dikembalikan dari arsip.')
 }
 
 export async function deleteHabit(id: string): Promise<ActionState> {
@@ -63,5 +63,5 @@ export async function deleteHabit(id: string): Promise<ActionState> {
   const { error } = await supabase.from('habits').delete().eq('id', id)
   if (error) return dbError(error)
   revalidateHabits()
-  return ok('Kebiasaan dan riwayat check-in-nya dihapus.')
+  return ok('Kebiasaan dihapus.')
 }

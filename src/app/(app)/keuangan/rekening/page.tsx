@@ -76,8 +76,8 @@ export default async function Page({ searchParams }: PageProps<'/keuangan/rekeni
                     <Link href={`/keuangan/transaksi?rekening=${a.id}`} className="btn btn-secondary btn-sm acct-open" aria-label={`Mutasi ${a.name}`}><ArrowLeftRight size={15} />Mutasi</Link>
                     <OverflowActions label={`Aksi ${a.name}`}>
                       <AccountButton initial={{ id: a.id, name: a.name, kind: a.kind, opening_balance: a.opening_balance }} />
-                      <ActionButton action={setAccountArchived.bind(null, a.id, !a.is_archived)} className={`btn btn-secondary btn-sm${a.is_archived ? '' : ' is-warn'}`}>
-                        {a.is_archived ? <><ArchiveRestore size={15} /><span className="btn-text">Aktifkan</span></> : <><Archive size={15} /><span className="btn-text">Arsipkan</span></>}
+                      <ActionButton action={setAccountArchived.bind(null, a.id, !a.is_archived)} undo={setAccountArchived.bind(null, a.id, a.is_archived)} className={`btn btn-secondary btn-sm${a.is_archived ? '' : ' is-warn'}`}>
+                        {a.is_archived ? <><ArchiveRestore size={15} /><span className="btn-text">Kembalikan</span></> : <><Archive size={15} /><span className="btn-text">Arsipkan</span></>}
                       </ActionButton>
                       <ConfirmButton action={deleteAccount.bind(null, a.id)} title="Hapus rekening?" message={`"${a.name}" dihapus. Rekening yang masih punya transaksi tidak bisa dihapus — arsipkan saja.`}
                         className="btn btn-secondary btn-sm btn-icon is-danger ml-auto" ariaLabel={`Hapus ${a.name}`}><Trash2 size={15} /></ConfirmButton>

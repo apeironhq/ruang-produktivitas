@@ -172,14 +172,14 @@ export async function deleteMilestone(id: string, goalId: string): Promise<Actio
   return ok('Tahapan dihapus.')
 }
 
-export async function setGoalStatus(id: string, status: 'aktif' | 'arsip'): Promise<ActionState> {
+export async function setGoalStatus(id: string, status: 'aktif' | 'arsip', from?: string): Promise<ActionState> {
   if (!zUuid.safeParse(id).success || !['aktif', 'arsip'].includes(status)) return fail('Data tidak valid.')
   const supabase = await createClient()
   const { error } = await supabase.from('goals').update(status === 'aktif' ? { status, achieved_at: null } : { status }).eq('id', id)
   if (error) return dbError(error)
   if (status === 'aktif') await supabase.rpc('sync_goal', { p_goal_id: id })
   revalidateGoals(id)
-  return ok(status === 'arsip' ? 'Target diarsipkan.' : 'Target diaktifkan kembali.')
+  return ok(status === 'arsip' ? 'Target diarsipkan.' : from === 'arsip' ? 'Target dikembalikan dari arsip.' : 'Target diaktifkan kembali.')
 }
 
 export async function deleteGoal(id: string): Promise<ActionState> {

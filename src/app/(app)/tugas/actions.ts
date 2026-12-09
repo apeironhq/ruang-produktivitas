@@ -106,10 +106,10 @@ export async function setTaskStatus(id: string, status: string): Promise<ActionS
 export async function deleteTask(id: string): Promise<ActionState> {
   if (!zUuid.safeParse(id).success) return fail('Data tidak valid.')
   const supabase = await createClient()
-  const { error } = await supabase.from('tasks').delete().eq('id', id)
+  const { data, error } = await supabase.from('tasks').delete().eq('id', id).select('kind').maybeSingle()
   if (error) return dbError(error)
   revalidateTasks()
-  return ok('Dihapus.')
+  return ok(data?.kind === 'kegiatan' ? 'Kegiatan dihapus.' : 'Tugas dihapus.')
 }
 
 export async function addSubtask(_: ActionState, formData: FormData): Promise<ActionState> {

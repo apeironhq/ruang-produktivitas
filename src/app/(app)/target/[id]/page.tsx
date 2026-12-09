@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Archive, BookOpen, Check, CheckSquare, Flag, Gauge, History, Link2, RotateCcw, Trash2, TrendingUp, Trophy } from 'lucide-react'
+import { Archive, ArchiveRestore, BookOpen, Check, CheckSquare, Flag, Gauge, History, Link2, RotateCcw, Trash2, TrendingUp, Trophy } from 'lucide-react'
 import { ActionButton, ConfirmButton } from '@/components/ui/actions'
 import { BackLink, DescCard, Badge, DetailTitle, EmptyState, ProgressBar, ProgressRing, SectionHead, tint, InfoList, StatTile } from '@/components/ui/display'
 import { NewJournalButton } from '../../jurnal/JournalForm'
@@ -88,9 +88,11 @@ export default async function Page({ params }: PageProps<'/target/[id]'>) {
           {goal.status === 'aktif' && manual && binary &&<ActionButton action={markBinaryDone.bind(null, goal.id)} className="btn btn-primary"><Check size={16} />Tandai tercapai</ActionButton>}
           <OverflowActions>
             <EditGoalButton initial={initial} />
-            {goal.status === 'arsip' || goal.status === 'tercapai'
-              ? <ActionButton action={setGoalStatus.bind(null, goal.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>
-              : <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
+            {goal.status === 'arsip'
+              ? <ActionButton action={setGoalStatus.bind(null, goal.id, 'aktif', 'arsip')} undo={setGoalStatus.bind(null, goal.id, 'arsip')}><ArchiveRestore size={16} />Kembalikan</ActionButton>
+              : goal.status === 'tercapai'
+                ? <ActionButton action={setGoalStatus.bind(null, goal.id, 'aktif')}><RotateCcw size={16} />Aktifkan lagi</ActionButton>
+                : <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} undo={setGoalStatus.bind(null, goal.id, 'aktif')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
             {goal.status === 'tercapai' && <ActionButton action={setGoalStatus.bind(null, goal.id, 'arsip')} className="btn btn-secondary is-warn"><Archive size={16} />Arsipkan</ActionButton>}
             <ConfirmButton action={deleteGoal.bind(null, goal.id)} redirect="/target" title="Hapus target?"
               message={`"${goal.title}" beserta tahapan dan riwayat kontribusinya akan dihapus. Tugas & bidang belajar yang tertaut tidak ikut terhapus.`}

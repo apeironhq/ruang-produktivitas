@@ -38,7 +38,7 @@ export async function setAccountArchived(id: string, archived: boolean): Promise
   const { error } = await supabase.from('financial_accounts').update({ is_archived: archived }).eq('id', id)
   if (error) return dbError(error)
   revalidateFinance()
-  return ok(archived ? 'Rekening diarsipkan.' : 'Rekening diaktifkan kembali.')
+  return ok(archived ? 'Rekening diarsipkan.' : 'Rekening dikembalikan dari arsip.')
 }
 
 export async function deleteAccount(id: string): Promise<ActionState> {

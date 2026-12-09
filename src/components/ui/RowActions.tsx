@@ -68,7 +68,7 @@ export function ActionMenu({ items, label }: { items: Item[]; label: string }) {
 }
 
 /** Hapus seketika: baris hilang, toast "Urungkan" 8 detik, baru setelah itu benar-benar dihapus. */
-function useUndoableDelete() {
+export function useUndoableDelete() {
   const row = useContext(RowCtx)
   const toast = useToast()
   const router = useRouter()
@@ -84,6 +84,19 @@ function useUndoableDelete() {
         }).catch((e) => { row.show(); if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return } toast.error('Gagal menghapus. Coba lagi.') })
       },
     })
+  }
+}
+
+/** Arsip/kembalikan dari baris: baris langsung hilang, toast "Urungkan" menjalankan aksi kebalikannya. */
+export function useUndoableArchive() {
+  const row = useContext(RowCtx)
+  const toast = useToast()
+  return (action: () => Promise<ActionState>, reverse: () => Promise<ActionState>) => {
+    row.hide()
+    action().then((r) => {
+      if (!r?.ok) { row.show(); toast.error(r?.message ?? 'Gagal menyimpan. Coba lagi.'); return }
+      toast.withUndo(r.message, { onUndo: () => { row.show(); void reverse() } })
+    }).catch((e) => { row.show(); if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return } toast.error('Koneksi bermasalah. Coba lagi.') })
   }
 }
 
@@ -106,17 +119,8 @@ export function TaskRowActions({ id, title, values }: { id: string; title: strin
 export function NoteRowActions({ id, title, archived, values }: { id: string; title: string; archived: boolean; values: JournalValues }) {
   const { edit } = useQuickAdd()
   const remove = useUndoableDelete()
-  const row = useContext(RowCtx)
-  const toast = useToast()
-  function toggleArchive() {
-    row.hide()
-    setArchived(id, !archived).then((r) => {
-      if (!r?.ok) { row.show(); toast.error(r?.message ?? 'Gagal menyimpan. Coba lagi.'); return }
-      toast.withUndo(archived ? 'Dikembalikan dari arsip.' : 'Catatan diarsipkan.', {
-        onUndo: () => { row.show(); void setArchived(id, archived) },
-      })
-    }).catch((e) => { row.show(); if (isStaleVersion(e)) { toast.info(STALE_RELOAD_MSG); reloadForNewVersion(); return } toast.error('Koneksi bermasalah. Coba lagi.') })
-  }
+  const archive = useUndoableArchive()
+  const toggleArchive = () => archive(() => setArchived(id, !archived), () => setArchived(id, archived))
   return (
     <ActionMenu label={title} items={[
       { key: 'ubah', label: 'Ubah', icon: <Pencil size={16} />, onSelect: () => edit({ kind: 'catatan', values }) },

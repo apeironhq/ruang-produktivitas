@@ -2,8 +2,8 @@
 
 import { Archive, ArchiveRestore, Check, Pencil, Plus, Repeat, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { ConfirmDialog, useOptimisticToggle, useRunAction } from '@/components/ui/actions'
-import { ActionMenu } from '@/components/ui/RowActions'
+import { useOptimisticToggle } from '@/components/ui/actions'
+import { ActionMenu, useUndoableArchive, useUndoableDelete } from '@/components/ui/RowActions'
 import type { ActionState } from '@/lib/action'
 import { Choices, Field, FormModal, errClass } from '@/components/ui/forms'
 import { saveHabit, setCheckin } from './actions'
@@ -57,25 +57,24 @@ export function NewHabitButton({ label = 'Kebiasaan baru', className = 'btn btn-
   )
 }
 
-/** Aksi baris kebiasaan: ikon di desktop, menu ⋯ di ponsel (Ubah · Arsipkan/Aktifkan · Hapus). */
-export function HabitRowActions({ initial, archived, onArchive, onDelete, deleteMessage }: {
-  initial: HabitValues; archived: boolean; onArchive: () => Promise<ActionState>; onDelete: () => Promise<ActionState>; deleteMessage: string
+/** Aksi baris kebiasaan: ikon di desktop, menu ⋯ di ponsel (Ubah · Arsipkan/Kembalikan · Hapus, dengan "Urungkan"). */
+export function HabitRowActions({ initial, archived, onArchive, onUnarchive, onDelete }: {
+  initial: HabitValues; archived: boolean; onArchive: () => Promise<ActionState>; onUnarchive: () => Promise<ActionState>; onDelete: () => Promise<ActionState>
 }) {
   const [edit, setEdit] = useState(false)
   const editShown = useLinger(edit)
-  const [del, setDel] = useState(false)
-  const { run } = useRunAction()
+  const archive = useUndoableArchive()
+  const remove = useUndoableDelete()
   return (
     <>
       <ActionMenu label={initial.name} items={[
         { key: 'ubah', label: 'Ubah', icon: <Pencil size={16} />, onSelect: () => setEdit(true) },
         archived
-          ? { key: 'aktifkan', label: 'Aktifkan', icon: <ArchiveRestore size={16} />, onSelect: () => run(onArchive) }
-          : { key: 'arsip', label: 'Arsipkan', icon: <Archive size={16} />, warn: true, onSelect: () => run(onArchive) },
-        { key: 'hapus', label: 'Hapus', icon: <Trash2 size={16} />, danger: true, onSelect: () => setDel(true) },
+          ? { key: 'kembalikan', label: 'Kembalikan', icon: <ArchiveRestore size={16} />, onSelect: () => archive(onArchive, onUnarchive) }
+          : { key: 'arsip', label: 'Arsipkan', icon: <Archive size={16} />, warn: true, onSelect: () => archive(onArchive, onUnarchive) },
+        { key: 'hapus', label: 'Hapus', icon: <Trash2 size={16} />, danger: true, onSelect: () => remove('Kebiasaan dihapus.', onDelete) },
       ]} />
       {editShown && <HabitFormModal open={edit} onClose={() => setEdit(false)} initial={initial} />}
-      <ConfirmDialog open={del} onClose={() => setDel(false)} action={onDelete} title="Hapus kebiasaan?" message={deleteMessage} />
     </>
   )
 }
